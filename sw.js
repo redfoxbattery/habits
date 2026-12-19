@@ -1,7 +1,7 @@
 /* habits service worker: lets the app start offline.
    The page is always fetched fresh when online (so a new version shows up straight away) and the last copy is used when offline.
    Only files from this app are cached; GitHub API requests are never touched. */
-const CACHE = 'hb-shell-v1';
+const CACHE = 'hb-shell-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

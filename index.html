@@ -150,7 +150,7 @@ svg.i{display:block;flex:none}
 /* habits: daily habit tracker. One self-contained file, no build step.
    Data model: habits (name, type, target, schedule...) and a log of entries per habit per date: log[habitId]['YYYY-MM-DD'] = [value, timestamp].
    Weekday numbers follow JavaScript: 0 = Sunday ... 6 = Saturday. */
-const VERSION = 'v1.00';
+const VERSION = 'v1.02';
 const $ = (s, r) => (r || document).querySelector(s);
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
