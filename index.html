@@ -175,6 +175,9 @@ svg.i{display:block;flex:none}
 .ck.on{background:var(--sw);border-color:var(--sw);color:#fff}
 @media (prefers-reduced-motion:reduce){.row.fade{transition:none}}
 .row.dv+.row{border-top:0}
+
+.logo{flex:none;width:30px;height:30px;border-radius:50%;margin-right:8px;align-self:center}
+.nmb .sub[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -187,7 +190,7 @@ svg.i{display:block;flex:none}
 /* habits: daily habit tracker. One self-contained file, no build step.
    Data model: habits (name, type, target, schedule...) and a log of entries per habit per date: log[habitId]['YYYY-MM-DD'] = [value, timestamp].
    Weekday numbers follow JavaScript: 0 = Sunday ... 6 = Saturday. */
-const VERSION = 'v1.03';
+const VERSION = 'v1.04';
 const $ = (s, r) => (r || document).querySelector(s);
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -787,6 +790,7 @@ async function updateToken() {
   if (!sync.ready || sync.status === 'reconnect' || sync.status === 'error') { sync.ready = false; openRemote(); } else checkRemote();
 }
 
+const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAODElEQVR4nO2df2xT1xXHv+89J4vjOk3zowgIsVpCAkvF0i1qgImsKqjAKIUUmGBCZbCukCGt22ihUqu1/7VSRX9IpUyp1AlBqEa7abRihY6VNlkKI6QwZeVHyGjGIkZghLAGEsf2O/uDe56ub+z4R2w/2+NIR06en9+793PuPef+fE+DvaILNYXKMhnAdAD3ic97AEwEUAKgAEAeAIc41w9gGMDXAP4D4N8AvgJwFsCXAE4D+JdyfQ2AEebeKRPNpnvqAEjJ+BQAswF8D0AtgAoARQm65wCAbgDHAbQA+BzAP6XvdZEuU6QrK4VLnCweAJsAHAIwKDKvql9oQKgZ5jw2KJ/Hvwt1/k0AhwE8BeBeJU0Omwpm0kQFrwNYDOA94TJU2L4oQMeqbBifuIf83Q0AfwCwFECOlE4jGwwhg3cC+AmAE2FKeCKBR2MQNrZ8vBPATwHcESYPGSNyqXcAeALAKSmjARugRzJGQDp2TrjGb4g8cGMhI0QuMYtE4JNLe8AGyNFqQHFRfxOuKVTe0k7kUj8JwK4MAh/JEL8VDQaka2yQq+cqABeljGQS+FCG4PRfBrA2TJ5tFS71eQB2SIlXA1wmq5yX30hB2jEGl5QIJ6ACwF9FAtMluCZaTcktnQTwTYWBbfAfBHApC0t9pNpwFcACu4zAN1wpxmAoRAcnm9UvfT6eaiPwjdZJCcrkQBuvyr31xlQZQYWf6CGDTFM5LiTdCHzhFbfhhzXCWoVVwoSbmvUAvFnQvk+WEQJSYE5Yr5k7HPeKzgjdhh9S2SMMAJihsAsrkbrUPHmSA+AvAL4jbmTbmIimaUHKYpomiAgArE8bhNmcAlAn5h3YQHEJ+7Jfi4uktJ2vaRoZhkEOh4MMw4j6d7quk8PhIF3X7agJzGiXwjCkjFUDDGHRlQD2Ch9ne9e7pKQE+fn5KCsrQ1lZGUzz1qxmd3c3Ll++jP7+fgwPDwf9xjCMoBqSAmFWPwKwU2I5SsIZgH1XqZikKFaOJ1XYtZSWlqKmpgazZs1CbW0tpkyZAo/Hg7y8PDidzlG/GxwcxJUrV3D27Fm0trbi448/xvHjx63vDcNAIBCSQ6KFa8PXAGaKBQFaLJP/7OObxYVS2st1OBwEgHbu3EnhxDRN8vv9loaTI0eO0Pr16yknJ4cAxOTKxqnMbJ/CNGr48+2ALxvg9ddfp8HBQRoaGhoF1ufzBYE3TZNM06RAIEB+v598Pl/Q+SdOnKCFCxcSxxZN01JphKUKW0tUF6RJEyvHRfWxrdWTl5eHu+++G263GxUVFaipqcHcuXNRV1eHO+64NSLMMUDXQ3tH9v2GcSsL27Ztw5YtW2CaJnRdt36fJDEFz27BckQyTkjhILvertIfjZaXl9PGjRvpyJEjVgn3+/1kmmZYVxQIBCgQCBAR0f79+8ntdhNEiylFteBnCuNRwqXfKSxm2t3h0jSNdF0nXdet5qgK7NFHH6Vjx44FgR5LRkZGiIiotbWVCgoKCMmPC9xB6wXgljiHLf0/TufSD6mdz37cMAzaunWr5ffjMUKSawKzfGqsWqCJLzqVAaa0VsMwLEPU19fTxYsXraA8lrCxUmQErgXdYup2VA3gILtQ+oHtcGNRbmbOmDGDLl26ZLWK0sgIXKBXhKoFbIDfC0tl5NRibm4uAaDGxkYiEZgjSSgjJKmJynPlBwVrq9nGf5SJdZKUqeP8HKyrq6sjgg9lhJaWFnK5XKTrejL7CV4A05i9vORuGYB8Yam0W3gUjei6jkAggAkTJgBSHyGSOBwO+Hw+zJ07Fw0NDTBN0+o3JFj8AHIBLLeSLI1PPCY+MxK+pmnw+/1wOp146aWXQEQxDb5pmgbTNOHxeKI4O/5kis9l4jPABpgkxq+RTiu+ohWeG3C5XGhubsYDDzwQVynWdR133nln0tIpsf22mOAiPvBd4X4CmVgDcnJuLet/9tln0dDQAK/XG7cLKS8vB5C0SR1NuKEcsRPIku0iQGRU60cdVPN4PNTW1hYUWKMV7rydPn2aIAYEDcOIa0IogjLjnbJV2sXBjGn/82wZANq2bRs9+eSTBICKi4vDGsE0TfL5fJaqPWb+f9OmTSHvmaA+AjP+O/cFJouJZMqU5qcKn+GuWrWKANBdd91FLS0tQUYINzyhDmkHAgEyTZN27NhBc+bModWrV9Orr75KS5cuTZQRmPENsabWGvfPOPhvvPEGkRjb4XmA5cuXEwAqLCykTz/9lIiIhoeHiYior6+PXnjhBVq7di298sordP78+TGNo8rmzZsJiRm8Y9bLAODn4p+0H/vh0VEA9NZbb40q4exili1bRgCooKCADh06REREXV1dVFlZGXQ9t9tNr7322igj8HW4RoyMjFj34WuP0wjM+nlIKx7S2gAy/KamppA+no3g9XrpkUceIQDkcrno7bffpunTpxPEmBEHVr72iy++GLEmcMxoa2uz0pMAA+wGgAPin7QNwDL8d955x3I7oYQhDg0N0aJFi4Kuo/pvHtYGYMWMcONHbOz9+/eHvFaMyqxbITaiUbrGAJ6Q0TSNdu3aFbLkh4N14cIFcrlcY64RysnJIU3TaN26dWGvzUa9efMm1dbWBsWhOJVZ/wPSfq60MwCD13Wd3n333ajgs98eGhqihx56KGJpZQOzcdUawPCHh4dpwYIFiSj9MusBhNitnhbKmXQ4HPT+++9HDZ8Brly5MiIs9uP5+fk0MDBgxRAZPscUdmdy7EiA+pGOvV+GlpubS/v27YsaPp/T2NgYNSx2JXv37iUiIq/Xa9UE0zRpZGSElixZkgz4rPYDDwXf6XTSRx99FBV8koLyc889FxMsdnMlJSXU2dkZ5Hb8fr/V7OQZt6w2AMN3uVxW+z0a+HzO9u3b4yqpfN/y8nL65JNPyOv1Uk9Pj9X7TVLJtwyQFi6IIbjdbjp8+HDM8JubmwnKJH089wdAlZWV1rqhFCxltD8IcyYLCgqotbU1ZvgHDx60mprj6SCpv0/Boq2A7c1Qhl9YWBjTUDKf88UXX1BBQUFQZ228muQ5YVKboZ12GYDhFxUV0dGjR6OGz03Nc+fO0aRJk4KulSHKrM9DLJOgVA9FMLDi4mJqb2+PGj63UPr6+mjatGmZCF9m3QYATeKflA3GMbDS0lLq6OiIGj4vtrpx4wbNmjWLkPwWSrKUWe8BgF+m0gAMf8KECXTy5MmY4POYf5J6pXYY4FcA8LD4J+kxgOFPnjzZ6vREC5/PW7NmTabDl1k/BrEiLulTkgzf4/HQmTNnooYvn/f0009nE/ybACoh1qp0iINJCcQMrKKigrq7u2OCz0MML7/8cjbAlxmfkh+TmbR9wAysqqqKenp6iKJcNCvDb2pqsq6Vor1dyVRmvFteF7RaHExoIGb41dXV1NvbGxN8riEffPCBteg2C+DLBnhCNsAUAEPii4TEAYY/c+ZMa9NErPBbWlrI6XQmtJebJuqTVkhb6xU/E1+OuxYw/Pvvv5/6+vpigs/ndXZ2UlFRESE1YzKpUmZ7XN4rxjs1eHnKuOIAw6+traUrV67EBJ97ub29veTxeAiZ2csdS5nt84K5Q64BnvG6IYZVV1dHV69ejQt+f38/1dTUZCN85joi3ocgs7e2KH0Y7wY9dhNz5syha9euxQSfe7nDw8NUX19PyI7mpqq8RenPKnzZAEukk2OCr2kaVVVV0cDAQMzw+dwVK1ZkK3yZ6SrZ/ahr13PF6z5i2qTNroIfrhFu0VQo+Nzi2bBhQzbD522qPWIfRsjN2myRjYrFIiq3z9vb260Bs2gk3on0DFRm+Uy40g/JKi7xfpWoawHXgN27d0ddA/icN998M9vhc+m/BKBwrEcVxF0LOAZUVlZarZ9IC12JiPbs2WMZMEt6uaGUm55jln65FujizRGnYqkF3AqaPXs2Xb9+PawRGP6BAwfIMIxUzL+mQ+k/LzyLHs0ePG4RfT+WWgDJjdTX19Pg4CCR0hpi+B0dHQmfSE9TZXY/UNhGFD7xd/EaYf78+dbOFPnpVl1dXTRx4kRCdg0xjAX/QKzwIVWVyQD6Y31SLhth3rx51NXVZdWAY8eO0dSpUwnZ2cuVlTuzXwOYKrn2mIQttkZcNKYxIgacl5dHixcvpnnz5lm+PstLvsxqYzylXxaO2DvjMUIo0P9H8N9TGMYl/AA/l7SAK6ZhCt5NkuVNTVZmc060+RPy/jG+wHQA19LhWXJpqsxlEMC3FHbjFvZhD9v06sF0V3kEmZ8RmvDHPPMFHxc3um2E0fA3JAu+aoTG20YYBX9zsuGHM8L/a0yQ850y+KoR1iqvdLIbSqpUzutGhUnKhG+4UPSWKV22OyVZOY//BdBgF3zVCNXSjntflsYF+XGeZ8Rjx2yFz8IJcEs9ZrWaZrqqr7YtUvJuu8gdjvXiPYuc8EwO0PJ7ha9LL2tDOr7cWX6h873SUDZloFtSnx78IYAqkbeoJlXsFLlaLgfwpWKIdK4RAQX8WbFwOVTe0lrkQSgngF+IJRmcsXQazjCl9PCxXgBbpBc3J2RQzQ6R/WShWH96RgHgs8EYZojSTmIU8xkpyKp5yEjRlEzkiTnSP4oHWcsA/JKbSqRBZOAqdB+APwH4oRh2ZzHS3dfHKloIHzodwFYAnysvuAnlHtgoYxnGlGCP5eZ8AI6KVcrVSpocqQRvh4V5fpSBsUwTj1B+ULyz8h6lRI5HhgB8JfbCfSbei3k2RJrYWCkTu6sYB7eAknGHMEA1gPtETfGIh4wXiU6f6pt5MqRfPP/igog3X4qn1J4XJZ+FXaOpFISUyv8AYbSjBsm7lVcAAAAASUVORK5CYII=';
 /* ---------- icons (inline, so the file stays self-contained) ---------- */
 const IC = {
   left: '<path d="M15 6l-6 6l6 6"/>', right: '<path d="M9 6l6 6l-6 6"/>',
@@ -855,7 +859,7 @@ const refreshSettings = () => { if (view.name === 'settings') render(); };
 function header(o) {
   const left = o.back
     ? h('div', { class: 'hl bk' }, hb('back', 'Back', () => history.back()), h('span', { class: 'wm' }, o.title))
-    : h('div', { class: 'hl' }, h('span', { class: 'wm' }, 'habits'), h('span', { class: 'ver' }, VERSION));
+    : h('div', { class: 'hl' }, h('img', { class: 'logo', src: LOGO, alt: '', width: 30, height: 30 }), h('span', { class: 'wm' }, 'habits'), h('span', { class: 'ver' }, VERSION));
   return h('div', { class: 'hdr' }, left, h('div', { class: 'hr' }, ...(o.right || []), h('button', { class: 'stb', id: 'st', 'aria-haspopup': 'true', onclick: toggleTip }, h('span', { class: 'sd' }))));
 }
 const SC = { g: 'var(--g)', a: 'var(--a)', r: 'var(--r)' };
@@ -988,8 +992,7 @@ function refreshRows(first) {
       if (x.target) parts.push(targetText(x));
       else { const a = avg7(x, today); parts.push(a != null ? '7-day avg ' + fmtNum(a, x) + (x.unit ? ' ' + x.unit : '') : (x.unit || 'no target')); }
     }
-    parts.push(streakText(ev, x));
-    R.sub.textContent = parts.join(' · ');
+    R.sub.textContent = parts.join(' · '); R.sub.hidden = !parts.length;
     R.fl.className = 'fl f' + { green: 'g', amber: 'a', red: 'r', grey: 'x' }[ev.stat];
     R.fl.lastChild.textContent = ev.stat === 'grey' ? '' : String(ev.streak);
     const gs = goalState(x, v); R.el.classList.toggle('gok', gs === 'ok'); R.el.classList.toggle('gbad', gs === 'bad');
