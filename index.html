@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f6">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="habits">
+<title>habits</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-maskable-192.png">
+<style>
+:root{--bg:#faf9f6;--card:#fff;--neutral:#f1f0ec;--bd:rgba(0,0,0,.1);--bd2:rgba(0,0,0,.2);--bd3:rgba(0,0,0,.35);--fg:#1f1f1d;--mu:#6b6a66;--accbg:#e6f1fb;--acc:#185fa5;--accbd:#85b7eb;--btn:#191919;--onbtn:#fff;--g:#639922;--a:#EF9F27;--r:#E24B4A;--gt:#467011;--at:#a05f00;--rt:#c0332b;--ln:#378ADD;--sw:#34C759;--sc:#8a8984;--emp:#e6e4dd;color-scheme:light}
+:root[data-theme=dark]{--bg:#161615;--card:#1f1f1f;--neutral:#2a2a28;--bd:rgba(255,255,255,.1);--bd2:rgba(255,255,255,.22);--bd3:rgba(255,255,255,.4);--fg:#eeeeec;--mu:#a3a29c;--accbg:#0c447c;--acc:#b5d4f4;--accbd:#378add;--btn:#efefef;--onbtn:#191919;--gt:#8cc152;--at:#f0b04a;--rt:#f08080;--emp:#363633;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ln);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+svg.i{display:block;flex:none}
+/* header */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:6px}
+.hl{display:flex;align-items:baseline;gap:8px;min-width:0}
+.hl.bk{align-items:center}
+.wm{font-size:22px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ver{font-size:10.5px;color:var(--mu)}
+.hr{display:flex;align-items:center;gap:2px;flex:none}
+.hb{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--mu);display:inline-flex;align-items:center;justify-content:center;padding:0}
+.hb:hover{background:var(--neutral);color:var(--fg)}
+.stb{width:40px;height:40px;border:0;background:transparent;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.sd{width:30px;height:30px;border-radius:50%;background:var(--sc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 25%,transparent);transition:background .2s,box-shadow .2s}
+.stb:hover .sd,.stb.open .sd{box-shadow:0 0 0 5px color-mix(in srgb,var(--sc) 28%,transparent)}
+.stb[data-c=a] .sd{color:#3b2500}
+.stb.busy .sd{animation:stp 1.1s ease-in-out infinite}
+@keyframes stp{50%{opacity:.45}}
+.sttip{position:fixed;z-index:70;left:0;top:0;background:var(--card);color:var(--fg);border:1px solid var(--bd2);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;font-size:13px;line-height:1.4;width:max-content;max-width:min(300px,92vw);display:flex;flex-direction:column;gap:8px}
+.sttip[hidden]{display:none}
+.sttip .row{display:flex;gap:8px;align-items:flex-start;border:0;padding:0}
+.sttip .row i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:4px;background:var(--sc)}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--neutral);border-radius:12px;padding:9px 12px;margin:2px 0 10px;font-size:13px}
+.btn{height:36px;padding:0 16px;border-radius:10px;border:.5px solid var(--bd2);background:transparent}
+.btn:hover{background:var(--neutral)}
+.btn.primary{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
+.btn.danger{background:#c0332b;color:#fff;border-color:#c0332b}
+.btn.sm{height:30px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+/* today */
+.nav{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 2px}
+.dt{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:150px;height:40px;padding:0 10px;font-weight:600;font-size:16px;border-radius:10px;cursor:pointer}
+.dt:hover{background:var(--neutral)}
+.dt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.sub{font-size:12.5px;color:var(--mu)}
+.c{text-align:center}
+.summary{margin:0 0 8px}
+.card{background:var(--card);border:.5px solid var(--bd2);border-radius:18px;padding:2px 14px}
+.row{position:relative;display:flex;align-items:center;gap:10px;padding:11px 0;border-top:.5px solid var(--bd)}
+.card>.row:first-child{border-top:0}
+.row.off{opacity:.55}
+.row.dragging{opacity:.4}
+.row.dropb::before,.row.dropa::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--ln);border-radius:2px}
+.row.dropb::before{top:-2px}
+.row.dropa::after{bottom:-2px}
+.grip{flex:none;width:28px;height:36px;margin-left:-8px;border:0;background:transparent;color:var(--mu);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;padding:0;border-radius:8px}
+.grip:active{cursor:grabbing}
+.nm{flex:1;min-width:0}
+.nmb{display:block;width:100%;text-align:left;background:transparent;border:0;padding:2px 0;color:inherit}
+.nmb b{display:block;font-weight:500;font-size:15px;overflow-wrap:anywhere}
+.nmb .sub{display:block;margin-top:1px}
+.fl{flex:none;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:500;min-width:30px;justify-content:flex-end}
+.fl.fg{color:var(--gt)}.fl.fa{color:var(--at)}.fl.fr{color:var(--rt)}.fl.fx{color:var(--mu)}
+.fl svg{stroke:currentColor}
+.fl.fg svg{stroke:var(--g)}.fl.fa svg{stroke:var(--a)}.fl.fr svg{stroke:var(--r)}
+.tg{position:relative;flex:none;width:51px;height:31px;padding:0;border:0;border-radius:16px;background:var(--bd3);cursor:pointer;transition:background .25s;-webkit-tap-highlight-color:transparent}
+.tg.on{background:var(--sw)}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.tg.on::after{transform:translateX(20px)}
+.st{display:flex;align-items:center;gap:6px;flex:none}
+.st .sb{width:34px;height:34px;padding:0;border-radius:50%;border:.5px solid var(--bd2);background:transparent;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center}
+.st .sb:active{background:var(--neutral)}
+.st .val{min-width:58px;height:34px;padding:0 6px;text-align:center;font-weight:500;font-size:15px;border:.5px solid var(--bd2);border-radius:8px;background:transparent}
+.st input.val{font-size:16px;width:76px;border-color:var(--acc)}
+.pill{display:inline-block;margin-top:3px;padding:1px 10px;border:.5px solid var(--bd3);border-radius:14px;font-size:12px;background:transparent}
+.ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:var(--mu);gap:8px}
+.ft .btn{display:inline-flex;align-items:center;gap:6px}
+.empty{padding:26px 8px;text-align:center;color:var(--mu)}
+/* chips, forms */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;padding:5px 12px;border:.5px solid var(--bd2);border-radius:16px;font-size:13px;background:transparent;min-height:32px}
+.chip[aria-pressed=true]{background:var(--accbg);color:var(--acc);border-color:var(--accbd)}
+.chip.wd{min-width:36px;justify-content:center;padding:5px 0;border-radius:50%}
+.chip:disabled{opacity:.5;cursor:default}
+.f{margin:0 0 14px}
+.f label,.f .lb{display:block;font-size:12px;color:var(--mu);margin-bottom:5px}
+.f input[type=text],.f input[type=password],.f input[type=time],.f select{width:100%;height:42px;padding:0 10px;border:.5px solid var(--bd2);border-radius:10px;background:var(--card);font-size:16px}
+.f .two{display:flex;gap:8px}
+.f .hint{font-size:12px;color:var(--mu);margin-top:4px}
+.err{color:var(--rt);font-size:13px;min-height:1.2em;margin-top:6px}
+/* heatmaps */
+.hmw{overflow-x:auto;padding-bottom:2px}
+.hm{display:grid;grid-template-rows:repeat(7,var(--c,10px));grid-auto-flow:column;grid-auto-columns:var(--c,10px);gap:2px;width:max-content}
+.hm i{display:block;border-radius:2px;background:var(--emp)}
+.hm i.g{background:var(--g)}.hm i.a{background:var(--a)}
+.hm i.n{background:transparent;border:.5px dashed var(--bd3)}
+.hm i.x{background:transparent}
+.hm.tap i[data-d]{cursor:pointer}
+.hh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
+.hh button{background:transparent;border:0;padding:2px 0;font-weight:500;font-size:14px;text-align:left}
+.legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--emp)}
+.legend i.g{background:var(--g)}.legend i.a{background:var(--a)}.legend i.n{background:transparent;border:.5px dashed var(--bd3)}
+/* detail */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.stats div{background:var(--neutral);border-radius:10px;padding:9px 10px}
+.stats b{display:block;font-size:20px;font-weight:500}
+.chart{width:100%;height:auto;display:block;margin:6px 0}
+.chart text{font-size:10px;fill:var(--mu)}
+.sec{margin:18px 0 6px;font-size:12px;font-weight:600;color:var(--mu);text-transform:none}
+.list2>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:.5px solid var(--bd)}
+.list2>div:first-child{border-top:0}
+/* dialogs */
+.back{position:fixed;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;z-index:50}
+.dlg{width:min(480px,92vw);max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.25)}
+.dlg h3{margin:0 0 14px;font-size:17px;font-weight:600}
+.dlg .msg{margin:0 0 10px;line-height:1.5}
+.dlg .fx{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;width:max-content;max-width:92vw}
+.tst{display:flex;gap:14px;align-items:center;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px}
+.tst button{height:28px;padding:0 10px;border:1px solid currentColor;border-radius:7px;background:transparent;color:var(--bg)}
+@media (max-width:560px){
+  .back{align-items:flex-end}
+  .dlg{width:100%;max-height:90vh;max-height:90dvh;border-radius:18px 18px 0 0;border-bottom:0;padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.tg,.tg::after,.sd{transition:none}.stb.busy .sd{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sttip" class="sttip" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>habits needs JavaScript.</noscript>
+<script>
+'use strict';
+/* habits: daily habit tracker. One self-contained file, no build step.
+   Data model: habits (name, type, target, schedule...) and a log of entries per habit per date: log[habitId]['YYYY-MM-DD'] = [value, timestamp].
+   Weekday numbers follow JavaScript: 0 = Sunday ... 6 = Saturday. */
+const VERSION = 'v1.00';
+const $ = (s, r) => (r || document).querySelector(s);
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { } };
+const parseJSON = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e[k] = v;
+    else if (k === 'class') e.className = v;
+    else if (k === 'value' || k === 'checked' || k === 'selected' || k === 'disabled') e[k] = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  const add = k => {
+    if (k == null || k === false) return;
+    if (Array.isArray(k)) k.forEach(add);
+    else e.append(k.nodeType ? k : document.createTextNode(k));
+  };
+  kids.forEach(add);
+  return e;
+}
+
+/* ---------- dates ---------- */
+const DAYMS = 86400000;
+const pad = n => (n < 10 ? '0' : '') + n;
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+function dnum(s) { const p = s.split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / DAYMS); }
+function dstr(n) { const t = new Date(n * DAYMS); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); }
+const wday = n => (((n + 4) % 7) + 7) % 7;               /* 0 = Sunday */
+function parseHM(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? Math.min(23, +m[1]) * 60 + Math.min(59, +m[2]) : 0; }
+/* The date a moment belongs to: the local date of (now minus the day-start offset). */
+function effDate(now, dayStart) {
+  const t = new Date(now - parseHM(dayStart) * 60000);
+  return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+}
+const effToday = () => effDate(Date.now(), D.settings.dayStart);
+function fmtHM(s) { const m = parseHM(s), hh = Math.floor(m / 60), mm = m % 60; return (hh % 12 || 12) + ':' + pad(mm) + ' ' + (hh < 12 ? 'am' : 'pm'); }
+function fmtDate(s, withYear) {
+  const t = new Date(dnum(s) * DAYMS);
+  return t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: withYear ? 'numeric' : undefined, timeZone: 'UTC' }).replace(',', '');
+}
+
+/* ---------- data ---------- */
+function blank() { return { v: 1, settings: { dayStart: '00:00', upd: 0 }, habits: [], log: {} }; }
+function normHabit(x) {
+  const num = x.type === 'num';
+  const t = x.target && (x.target.dir === 'min' || x.target.dir === 'max') && Number.isFinite(+x.target.value) ? { dir: x.target.dir, value: +x.target.value } : null;
+  const days = Array.isArray(x.days) ? [...new Set(x.days.map(Number).filter(n => n >= 0 && n <= 6))].sort() : [];
+  return {
+    id: String(x.id), name: String(x.name || '').slice(0, 80) || 'Habit', type: num ? 'num' : 'bin',
+    unit: num ? String(x.unit || '').slice(0, 20) : '', step: num && +x.step > 0 ? +x.step : 1,
+    decimals: num ? Math.max(0, Math.min(2, Math.round(+x.decimals || 0))) : 0, target: num ? t : null,
+    days: days.length ? days : [0, 1, 2, 3, 4, 5, 6], order: +x.order || 0, archived: !!x.archived,
+    created: isDate(x.created) ? x.created : dstr(Math.floor(Date.now() / DAYMS)), upd: +x.upd || 0
+  };
+}
+function normalize(o) {
+  const d = blank();
+  if (!o || typeof o !== 'object') return d;
+  const s = o.settings || {};
+  if (/^\d{1,2}:\d{2}$/.test(s.dayStart || '')) d.settings.dayStart = s.dayStart;
+  d.settings.upd = +s.upd || 0;
+  (Array.isArray(o.habits) ? o.habits : []).forEach(x => { if (x && typeof x === 'object' && x.id) d.habits.push(normHabit(x)); });
+  const L = o.log && typeof o.log === 'object' ? o.log : {};
+  for (const id in L) {
+    const src = L[id], m = {};
+    if (!src || typeof src !== 'object') continue;
+    for (const dt in src) {
+      const e = src[dt];
+      if (!isDate(dt) || !Array.isArray(e)) continue;
+      const v = e[0] == null ? null : Number(e[0]);
+      m[dt] = [Number.isFinite(v) ? v : null, +e[1] || 0];
+    }
+    if (Object.keys(m).length) d.log[id] = m;
+  }
+  return d;
+}
+const cmpOrder = (a, b) => (a.order - b.order) || a.created.localeCompare(b.created) || a.name.localeCompare(b.name) || a.id.localeCompare(b.id);
+/* Last write wins: per habit by upd, per (habit, date) entry by timestamp, settings by upd. Devices never need a conflict dialog. */
+function mergeData(a, b) {
+  const o = blank();
+  o.settings = Object.assign({}, b.settings.upd > a.settings.upd ? b.settings : a.settings);
+  const m = new Map();
+  a.habits.forEach(x => m.set(x.id, x));
+  b.habits.forEach(x => { const y = m.get(x.id); if (!y || x.upd > y.upd) m.set(x.id, x); });
+  o.habits = [...m.values()].map(x => Object.assign({}, x)).sort(cmpOrder);
+  new Set([...Object.keys(a.log), ...Object.keys(b.log)]).forEach(id => {
+    const A = a.log[id] || {}, B = b.log[id] || {}, R = {};
+    new Set([...Object.keys(A), ...Object.keys(B)]).forEach(dt => {
+      const x = A[dt], y = B[dt];
+      R[dt] = (!x ? y : !y ? x : (y[1] > x[1] ? y : x)).slice();
+    });
+    if (Object.keys(R).length) o.log[id] = R;
+  });
+  return o;
+}
+function canon(d) {
+  const L = {};
+  Object.keys(d.log).sort().forEach(id => { const e = {}; Object.keys(d.log[id]).sort().forEach(k => { e[k] = d.log[id][k]; }); L[id] = e; });
+  return JSON.stringify([d.settings, [...d.habits].sort((x, y) => (x.id < y.id ? -1 : 1)), L]);
+}
+const sameData = (a, b) => canon(a) === canon(b);
+/* One line per habit, so a change to one habit is one line in the repository history. */
+function ser(d) {
+  return '{\n"v":1,\n"settings":' + JSON.stringify(d.settings) + ',\n"habits":[\n' + d.habits.map(x => JSON.stringify(x)).join(',\n') +
+    '\n],\n"log":{\n' + Object.keys(d.log).sort().map(id => JSON.stringify(id) + ':' + JSON.stringify(d.log[id])).join(',\n') + '\n}\n}';
+}
+
+let D = normalize(parseJSON(lsGet('hb_data')));
+let onChange = () => { };
+const newId = () => 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function persist() { lsSet('hb_data', JSON.stringify(D)); }
+const habitById = id => D.habits.find(x => x.id === id);
+const activeHabits = () => D.habits.filter(x => !x.archived).sort(cmpOrder);
+const archivedHabits = () => D.habits.filter(x => x.archived).sort(cmpOrder);
+function getEntry(id, date) { const L = D.log[id], e = L && L[date]; return e && e[0] != null ? e[0] : null; }
+function setEntry(id, date, val) {
+  const L = D.log[id] || (D.log[id] = {}), old = L[date];
+  L[date] = [val, Math.max(Date.now(), old ? old[1] + 1 : 0)];
+  onChange();
+}
+function touchHabit(x) { x.upd = Math.max(Date.now(), x.upd + 1); }
+
+/* ---------- habit rules ---------- */
+const scheduled = (x, n) => x.days.includes(wday(n));
+function isDone(x, v) {
+  if (v == null) return false;
+  if (x.type === 'bin') return v === 1;
+  if (!x.target) return true;              /* a number habit with no target counts as done once any value is logged */
+  return x.target.dir === 'min' ? v >= x.target.value : v <= x.target.value;
+}
+function firstDate(x) {
+  let s = dnum(x.created); const L = D.log[x.id];
+  if (L) for (const d in L) if (L[d][0] != null) { const n = dnum(d); if (n < s) s = n; }
+  return s;
+}
+/* Streak rules. Opportunity = a scheduled day. Today is not a miss until the day ends.
+   green: latest opportunity done (flame shows the streak). amber: today still open with a streak running (at risk), or 1 to 2 opportunities missed in a row.
+   red: 3 or more missed in a row. grey: no history. */
+function evalHabit(x, today) {
+  const T = dnum(today), s = Math.min(firstDate(x), T), dn = n => isDone(x, getEntry(x.id, dstr(n)));
+  let list = [];
+  for (let n = s; n <= T; n++) if (scheduled(x, n)) list.push(n);
+  let pending = false;
+  if (list.length && list[list.length - 1] === T && !dn(T)) { pending = true; list = list.slice(0, -1); }
+  let streak = 0, missed = 0, best = 0, run = 0;
+  for (const n of list) { if (dn(n)) { run++; if (run > best) best = run; } else run = 0; }
+  let i = list.length - 1;
+  if (i >= 0) {
+    if (dn(list[i])) while (i >= 0 && dn(list[i])) { streak++; i--; }
+    else while (i >= 0 && !dn(list[i])) { missed++; i--; }
+  }
+  const stat = !list.length ? 'grey' : streak > 0 ? (pending ? 'amber' : 'green') : (missed >= 3 ? 'red' : 'amber');
+  const w = list.filter(n => n >= T - 29), wd = w.filter(dn).length;
+  return { stat, streak, missed, pending, best, pct30: w.length ? Math.round(100 * wd / w.length) : null };
+}
+function avg7(x, today) {
+  const T = dnum(today); let s = 0, c = 0;
+  for (let n = T - 6; n <= T; n++) { const v = getEntry(x.id, dstr(n)); if (v != null) { s += v; c++; } }
+  return c ? s / c : null;
+}
+const roundTo = (v, d) => { const f = Math.pow(10, d); return Math.round((v + 1e-9 * Math.sign(v)) * f) / f; };
+function fmtNum(v, x) {
+  if (v == null) return '–';
+  try { return new Intl.NumberFormat(undefined, { minimumFractionDigits: x.decimals, maximumFractionDigits: x.decimals }).format(v); } catch (e) { return v.toFixed(x.decimals); }
+}
+function targetText(x) {
+  if (x.type !== 'num' || !x.target) return '';
+  const n = fmtNum(x.target.value, { decimals: Math.max(x.decimals, (String(x.target.value).split('.')[1] || '').length) });
+  return (x.target.dir === 'min' ? 'at least ' : 'at most ') + n + (x.unit ? ' ' + x.unit : '');
+}
+function streakText(ev, x) {
+  if (ev.stat === 'grey') return 'no history yet';
+  if (ev.stat === 'green') return ev.streak + '-day streak';
+  if (ev.streak > 0) return ev.streak + '-day streak, open today';
+  return ev.missed + ' missed';
+}
+const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];   /* shown Monday first */
+const DOW_NAME = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/* ---------- saving: this device always; GitHub (a file in a private repository) or a local file on top ----------
+   Changes are saved on this device first, then sent after a short pause. Devices merge entry by entry (last write wins),
+   so there is never a conflict dialog. Shares the GitHub token (and optionally the passphrase) with the "done" app on the same origin. */
+const GH_FILE = 'habits-data.json';
+const sync = { backend: lsGet('hb_backend') || '', ready: false, sig: null, dirty: lsGet('hb_dirty') === '1', saving: false, pend: false, why: null, status: 'local', time: null, lastErr: '' };
+let saveT = 0, ghEt = null, kc = null, encBusy = false, fileH = null, busyPoll = false;
+const encS = { salt: null };
+let onRemote = () => { };
+const SAVE_DELAY = 3000;   /* every save is a commit in the repository, so wait a few seconds for more ticks */
+
+const ghCfg = () => parseJSON(lsGet('hb_gh')) || parseJSON(lsGet('pm_gh'));
+const ghToken = () => lsGet('hb_ghtok') || lsGet('pm_ghtok') || '';
+const encOn = () => lsGet('hb_enc') === '1';
+const getPass = () => lsGet('hb_pass') || '';
+const isNet = e => e instanceof TypeError || (typeof navigator !== 'undefined' && navigator.onLine === false);
+function ghRepo() { const c = ghCfg(); if (!c || !c.repo) throw new Error('No GitHub repository is set. Open Settings and choose Use GitHub.'); return c.repo; }
+function needAccess(why) { sync.why = why; return Object.assign(new Error(/^pass/.test(why) ? 'Enter your passphrase' : why === 'file' ? 'Allow access to the file' : 'Add your GitHub token'), { needSignIn: true, why }); }
+const b64 = u => { let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(t); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const textToB64 = t => b64(new TextEncoder().encode(t));
+const b64ToText = t => new TextDecoder().decode(unb64(t.replace(/\s/g, '')));
+
+async function ghfetch(path, opt, okSt) {
+  const tok = ghToken(); if (!tok) throw needAccess('token');
+  const o = Object.assign({}, opt); o.headers = Object.assign({ Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, o.headers);
+  const r = await fetch('https://api.github.com' + path, o);
+  if (r.ok || (okSt && okSt.includes(r.status))) return r;
+  if (r.status === 401) {
+    if (lsGet('hb_ghtok')) { lsDel('hb_ghtok'); if (lsGet('pm_ghtok') && lsGet('pm_ghtok') !== tok) return ghfetch(path, opt, okSt); }   /* fall back to the token saved by done */
+    throw needAccess('token');
+  }
+  let msg = ''; try { msg = ((await r.json()).message || '').split('\n')[0]; } catch (e) { }
+  if (r.status === 403 && r.headers.get('x-ratelimit-remaining') === '0') msg = 'GitHub rate limit reached. Try again in a while.';
+  else if (/not accessible/i.test(msg)) msg += '. The token needs Contents: Read and write on this repository';
+  else if (r.status === 404) msg = (msg || 'Not Found') + '. Check the repository name, that the token has Contents: Read and write on it, and that the repository is not empty';
+  throw Object.assign(new Error('GitHub: ' + (msg || 'error ' + r.status)), { status: r.status, gh: true });
+}
+/* Habit data is health data: this app never saves it to a public repository. */
+async function ghRepoCheck() {
+  const repo = ghRepo();
+  const r = await ghfetch('/repos/' + repo, {}, [404]);
+  if (r.status === 404) throw Object.assign(new Error('GitHub cannot find ' + repo + ', or the token has no access to it. Check the name and the token’s repository access.'), { gh: true, status: 404 });
+  const j = await r.json();
+  if (!j.private) throw Object.assign(new Error(repo + ' is a public repository, so anyone could read your data. Use a private repository.'), { gh: true, isPublic: true });
+}
+async function ghGet(cond) {
+  const url = '/repos/' + ghRepo() + '/contents/' + GH_FILE + '?t=' + Date.now();
+  const r = await ghfetch(url, cond && ghEt ? { headers: { 'If-None-Match': ghEt.etag } } : {}, [404, 304]);
+  if (r.status === 304 && ghEt) return { sha: ghEt.sha, text: ghEt.text };
+  if (r.status === 404) { ghEt = null; return null; }
+  const j = await r.json();
+  let text;
+  if (j.encoding === 'base64' && typeof j.content === 'string') text = b64ToText(j.content);
+  else text = await (await ghfetch(url, { headers: { Accept: 'application/vnd.github.raw+json' } })).text();
+  const et = r.headers.get('etag'); ghEt = et ? { etag: et, sha: j.sha, text } : null;
+  return { sha: j.sha, text };
+}
+async function ghPut(text) {
+  const body = { message: 'habits: save ' + new Date().toISOString(), content: textToB64(text) };
+  if (sync.sig) body.sha = sync.sig;
+  const r = await ghfetch('/repos/' + ghRepo() + '/contents/' + GH_FILE, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: document.hidden && body.content.length < 50000 }, [409, 422]);
+  if (r.status === 409) throw Object.assign(new Error('GitHub has newer changes'), { retry: true, status: 409, gh: true });
+  if (r.status === 422) {
+    let m = ''; try { m = (await r.json()).message || ''; } catch (e) { }
+    if (/sha/i.test(m)) throw Object.assign(new Error('The file in GitHub changed'), { retry: true, status: 422, gh: true });
+    throw Object.assign(new Error('GitHub: ' + (m.split('\n')[0] || 'could not save')), { status: 422, gh: true });
+  }
+  return (await r.json()).content.sha;
+}
+
+/* ---------- optional encryption: AES-256-GCM, key from the passphrase with PBKDF2 (same envelope as done) ---------- */
+async function encKey(pass, saltB64, it) {
+  const id = pass + '|' + saltB64 + '|' + it;
+  if (kc && kc.id === id) return kc.key;
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(saltB64), iterations: it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  kc = { id, key }; return key;
+}
+async function encryptEnv(text, pass, saltB64) {
+  const it = 310000, key = await encKey(pass, saltB64, it), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(text)));
+  return JSON.stringify({ enc: 'AES-GCM', v: 1, kdf: 'PBKDF2-SHA256', it, salt: saltB64, iv: b64(iv), data: b64(ct) });
+}
+async function decryptEnv(o, pass) {
+  const it = +o.it || 310000; if (it < 1000 || it > 2000000) throw new Error('Unsupported encryption settings');
+  const key = await encKey(pass, o.salt, it);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(o.iv) }, key, unb64(o.data)));
+}
+async function encodeRemote(text) {
+  if (!encOn()) return text;
+  const p = getPass(); if (!p) throw needAccess('pass');
+  if (!encS.salt) encS.salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  return encryptEnv(text, p, encS.salt);
+}
+async function decodeRemote(text) {
+  const o = parseJSON(text);
+  if (!o || typeof o !== 'object') throw new Error('The saved file is not valid JSON.');
+  if (o.enc) {
+    const p = getPass(), cands = [p, lsGet('pm_pass')].filter((x, i, a) => x && a.indexOf(x) === i);
+    if (!cands.length) throw needAccess('pass');
+    let plain = null;
+    for (const c of cands) { try { plain = await decryptEnv(o, c); if (c !== p) lsSet('hb_pass', c); break; } catch (e) { } }   /* done's passphrase is tried too */
+    if (plain == null) throw needAccess(p ? 'passwrong' : 'pass');
+    encS.salt = o.salt; lsSet('hb_enc', '1');
+    return normalize(JSON.parse(plain));
+  }
+  if (!encBusy && encOn()) { lsDel('hb_enc'); toast('Encryption was turned off on another device.'); }
+  return normalize(o);
+}
+
+/* ---------- local file (File System Access API) ---------- */
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('hb', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+async function filePerm() {
+  if (!fileH) { try { fileH = await idbGet('handle'); } catch (e) { } }
+  if (!fileH) throw Object.assign(new Error('No file chosen'), { needSignIn: true, why: 'nofile' });
+  const q = fileH.queryPermission ? await fileH.queryPermission({ mode: 'readwrite' }) : 'granted';
+  if (q !== 'granted') throw needAccess('file');
+}
+
+/* ---------- one interface over both stores ---------- */
+async function remoteRead(cond) {
+  if (sync.backend === 'file') {
+    await filePerm();
+    const f = await fileH.getFile(), text = await f.text();
+    return text.trim() ? { text, sig: f.lastModified + ':' + f.size } : null;
+  }
+  const g = await ghGet(cond);
+  return g ? { text: g.text, sig: g.sha } : null;
+}
+async function remoteWrite(text) {
+  if (sync.backend === 'file') {
+    await filePerm();
+    const w = await fileH.createWritable(); await w.write(text); await w.close();
+    return String(Date.now());
+  }
+  return ghPut(text);
+}
+
+/* ---------- status ---------- */
+function setStatus(s) { sync.status = s; if (s === 'saved') sync.time = new Date(); paintStatus(); }
+function failure(e) {
+  sync.saving = false; sync.pend = false;
+  if (e && e.needSignIn) { sync.why = e.why; setStatus('reconnect'); return; }
+  if (isNet(e)) { setStatus('offline'); return; }
+  sync.lastErr = (e && e.message) || ''; if (e && e.gh) toast(e.message);
+  console.error(e); setStatus('error');
+}
+/* Merge what is stored elsewhere into this device. Returns true when the other copy lacks something this device has (so it needs saving). */
+function mergeIn(T) {
+  const m = mergeData(D, T), changed = !sameData(m, D);
+  D = m; persist();
+  if (changed) onRemote();
+  return !sameData(m, T);
+}
+function scheduleSave() {
+  if (!sync.backend) { setStatus('local'); return; }
+  sync.dirty = true; lsSet('hb_dirty', '1');
+  if (!sync.ready) return;
+  setStatus('unsaved');
+  if (sync.saving) sync.pend = true;
+  clearTimeout(saveT); saveT = setTimeout(save, SAVE_DELAY);
+}
+/* Connect: read what is stored, merge it with this device, then save if this device has more. */
+async function openRemote() {
+  if (!sync.backend) { setStatus('local'); return false; }
+  sync.ready = false; setStatus('connecting');
+  try {
+    const r = await remoteRead(false);
+    let push = true;
+    if (r) { sync.sig = r.sig; push = mergeIn(await decodeRemote(r.text)); } else sync.sig = null;
+    sync.ready = true; sync.why = null;
+    if (push || sync.dirty) await save(); else setStatus('saved');
+    return sync.status === 'saved';
+  } catch (e) { failure(e); return false; }
+}
+async function save() {
+  if (!sync.backend || !sync.ready) return;
+  clearTimeout(saveT);
+  if (sync.saving) { sync.pend = true; return; }
+  sync.saving = true; setStatus('saving');
+  try {
+    for (let tries = 0; ; tries++) {
+      try {
+        const text = await encodeRemote(ser(D));
+        sync.sig = await remoteWrite(text); ghEt = null; break;
+      } catch (e) {
+        if (e.retry && tries < 3) {   /* the file changed elsewhere: merge it in and try again */
+          const r = await remoteRead(false);
+          if (r) { sync.sig = r.sig; mergeIn(await decodeRemote(r.text)); } else sync.sig = null;
+          continue;
+        }
+        throw e;
+      }
+    }
+  } catch (e) { failure(e); return; }
+  sync.saving = false;
+  if (sync.pend) { sync.pend = false; return save(); }
+  sync.dirty = false; lsDel('hb_dirty'); setStatus('saved');
+}
+/* Poll for changes made on another device: a conditional request, so an unchanged file costs a tiny 304. */
+async function checkRemote() {
+  if (sync.backend !== 'github' || !sync.ready || sync.saving || sync.dirty || busyPoll || encBusy || document.hidden || sync.status !== 'saved') return;
+  const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && ae.closest('#app')) return;
+  busyPoll = true;
+  try {
+    const r = await remoteRead(true);
+    if (!r) { sync.sig = null; scheduleSave(); }
+    else if (r.sig !== sync.sig) { sync.sig = r.sig; if (mergeIn(await decodeRemote(r.text))) scheduleSave(); }
+  } catch (e) { if (e.needSignIn || !isNet(e)) failure(e); else setStatus('offline'); }
+  finally { busyPoll = false; }
+}
+function flushNow() { if (sync.backend && sync.ready && sync.dirty && !sync.saving) save(); }
+async function retryNow() { if (!sync.ready) await openRemote(); else if (sync.dirty) await save(); else { setStatus('saved'); checkRemote(); } }
+async function reconnect() {
+  const w = sync.why || '';
+  if (w === 'file') {
+    try { const p = await fileH.requestPermission({ mode: 'readwrite' }); if (p === 'granted') { sync.why = null; sync.ready = false; return openRemote(); } toast('Access to the file was not allowed.'); }
+    catch (e) { toast('Could not get access to the file.'); }
+    return;
+  }
+  if (w === 'nofile') { go('settings'); return; }
+  if (/^pass/.test(w)) { if (!(await askPass(w === 'passwrong'))) return; } else if (!(await askToken())) return;
+  sync.why = null; sync.ready = false;   /* read what is stored first, merge, then save if this device has more */
+  return openRemote();
+}
+function statusInfo() {
+  const s = sync.status, nm = sync.backend === 'file' ? 'the file' : 'GitHub', pw = /^pass/.test(sync.why || '');
+  const t = sync.time ? sync.time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  return {
+    saved: ['g', 'Saved to ' + nm + ' at ' + t + '.', null],
+    saving: ['a', 'Saving\u2026', null],
+    unsaved: ['a', 'Unsaved changes. Saving in a moment.', 'Save now'],
+    connecting: ['a', 'Connecting to ' + nm + '\u2026', null],
+    offline: ['a', 'Offline. Changes are kept on this device and saved when you are back online.', 'Retry now'],
+    local: ['r', 'Saved on this device only. Choose where to back up your habits.', 'Set up saving'],
+    reconnect: ['r', sync.why === 'file' ? 'Access to the file needs to be allowed again.' : pw ? 'Your passphrase is needed to open the saved data.' : sync.why === 'nofile' ? 'The saved file could not be found.' : 'GitHub needs a valid token.', sync.why === 'file' ? 'Allow access' : pw ? 'Enter passphrase' : sync.why === 'nofile' ? 'Choose storage' : 'Add token'],
+    error: ['r', 'Save failed.' + (sync.lastErr ? ' ' + sync.lastErr : ''), 'Retry']
+  }[s];
+}
+function statusAction() {
+  const s = sync.status;
+  if (s === 'local') go('settings');
+  else if (s === 'reconnect') reconnect();
+  else if (s === 'connecting' || s === 'saving') return;
+  else retryNow();
+}
+
+/* ---------- setting up storage ---------- */
+function snapSync() { return { backend: sync.backend, ready: sync.ready, sig: sync.sig, why: sync.why, status: sync.status, gh: lsGet('hb_gh'), tok: lsGet('hb_ghtok'), fileH }; }
+function restoreSync(w) {
+  sync.backend = w.backend; sync.ready = w.ready; sync.sig = w.sig; sync.why = w.why; fileH = w.fileH;
+  w.backend ? lsSet('hb_backend', w.backend) : lsDel('hb_backend');
+  w.gh ? lsSet('hb_gh', w.gh) : lsDel('hb_gh'); w.tok ? lsSet('hb_ghtok', w.tok) : lsDel('hb_ghtok');
+  ghEt = null; setStatus(w.backend ? (w.status === 'connecting' ? 'offline' : w.status) : 'local');
+}
+async function openLoop() {
+  for (; ;) {
+    if (await openRemote()) return true;
+    if (sync.status === 'reconnect' && /^pass/.test(sync.why || '')) { if (await askPass(sync.why === 'passwrong')) continue; }
+    return false;
+  }
+}
+async function connectGithub() {
+  const was = snapSync(), c0 = ghCfg() || {}, have = !!ghToken();
+  const repo = h('input', { type: 'text', value: c0.repo || '', placeholder: 'yourname/done-data', autocomplete: 'off', spellcheck: false, 'aria-label': 'Repository' });
+  const tok = h('input', { type: 'password', placeholder: have ? 'Leave empty to use the saved token' : 'github_pat_...', autocomplete: 'off', 'aria-label': 'Token' });
+  const err = h('div', { class: 'err', role: 'alert' });
+  const body = h('div', {},
+    h('p', { class: 'msg' }, 'Your habits are saved as one file (' + GH_FILE + ') in a private GitHub repository that only you can see. You can use the same repository as done. The token stays on this device.'),
+    h('div', { class: 'f' }, h('label', {}, 'Repository (owner/name)'), repo),
+    h('div', { class: 'f' }, h('label', {}, have ? 'Token (a token is already saved on this device)' : 'Token (fine-grained, Contents: Read and write)'), tok), err,
+    h('div', { class: 'sub' }, h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'Create a token on GitHub')));
+  for (; ;) {
+    const r = await modal('Use GitHub', body, [{ id: null, label: 'Cancel' }, { id: 'go', label: 'Connect', cls: 'primary' }]);
+    if (r !== 'go') return;
+    const name = repo.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+    const t = tok.value.trim();
+    if (!/^[\w.-]+\/[\w.-]+$/.test(name) || (!t && !have)) { err.textContent = 'Enter the repository as owner/name and paste a token.'; continue; }
+    err.textContent = ''; clearTimeout(saveT);
+    lsSet('hb_gh', JSON.stringify({ repo: name })); if (t) lsSet('hb_ghtok', t);
+    sync.backend = 'github'; lsSet('hb_backend', 'github'); sync.sig = null; sync.ready = false; ghEt = null;
+    try { await ghRepoCheck(); }
+    catch (e) { restoreSync(was); err.textContent = e.needSignIn ? 'GitHub did not accept that token.' : e.message; continue; }
+    if (await openLoop()) { toast('Saving to GitHub.'); refreshSettings(); return; }
+    const msg = sync.status === 'reconnect' ? 'GitHub did not accept that token.' : (sync.lastErr || (sync.status === 'offline' ? 'You appear to be offline.' : 'Could not connect.'));
+    restoreSync(was); err.textContent = msg;
+  }
+}
+async function connectFile() {
+  if (!window.showSaveFilePicker) { toast('This browser cannot save to a file on your device. Use GitHub instead.'); return; }
+  let hd;
+  try { hd = await window.showSaveFilePicker({ suggestedName: 'habits-data.json', types: [{ description: 'JSON file', accept: { 'application/json': ['.json'] } }] }); }
+  catch (e) { if (e.name !== 'AbortError') toast('Could not use that file: ' + e.message); return; }
+  const was = snapSync(); clearTimeout(saveT);
+  fileH = hd; try { await idbSet('handle', hd); } catch (e) { }
+  sync.backend = 'file'; lsSet('hb_backend', 'file'); sync.sig = null; sync.ready = false;
+  if (await openLoop()) { toast('Saving to ' + (hd.name || 'the file') + '.'); refreshSettings(); }
+  else { restoreSync(was); toast('Could not use that file.'); }
+}
+async function disconnectStorage() {
+  if (!(await confirmDlg('Stop saving elsewhere?', 'Your habits stay on this device. Nothing is deleted from GitHub or the file, but changes from now on are saved only here.', 'Stop'))) return;
+  clearTimeout(saveT); sync.backend = ''; sync.ready = false; lsDel('hb_backend'); setStatus('local'); refreshSettings();
+}
+
+/* ---------- passphrase and token dialogs ---------- */
+function newPassDlg(title, intro) {
+  const a = h('input', { type: 'password', placeholder: 'New passphrase', autocomplete: 'new-password', 'aria-label': 'New passphrase' });
+  const b = h('input', { type: 'password', placeholder: 'Repeat passphrase', autocomplete: 'new-password', 'aria-label': 'Repeat passphrase' });
+  const same = lsGet('pm_pass') ? h('input', { type: 'checkbox', checked: true, id: 'samep' }) : null;
+  const err = h('div', { class: 'err', role: 'alert' });
+  const fields = h('div', {}, h('div', { class: 'f' }, a), h('div', { class: 'f' }, b));
+  if (same) { const upd = () => { fields.style.display = same.checked ? 'none' : ''; }; same.onchange = upd; upd(); }
+  const body = h('div', {}, h('p', { class: 'msg' }, intro),
+    same ? h('label', { style: 'display:flex;gap:8px;align-items:center;margin-bottom:10px' }, same, 'Use the same passphrase as done') : null,
+    fields, err,
+    h('div', { class: 'sub' }, 'Keep a copy somewhere safe, such as a password manager. If you lose it and no device still has it saved, the data cannot be recovered.'));
+  return (async () => {
+    for (; ;) {
+      const r = await modal(title, body, [{ id: null, label: 'Cancel' }, { id: 'ok', label: 'Save', cls: 'primary' }]);
+      if (r !== 'ok') return null;
+      if (same && same.checked) return lsGet('pm_pass');
+      if (a.value.length < 8) { err.textContent = 'Use at least 8 characters.'; continue; }
+      if (a.value !== b.value) { err.textContent = 'The two entries do not match.'; continue; }
+      return a.value;
+    }
+  })();
+}
+async function askPass(wrong) {
+  const inp = h('input', { type: 'password', placeholder: 'Passphrase', autocomplete: 'off', 'aria-label': 'Passphrase' });
+  const r = await modal('Enter your passphrase', h('div', {}, h('p', { class: 'msg' }, wrong ? 'That passphrase did not open your data. If you changed it on another device, enter the new one.' : 'The saved data is encrypted. Enter your passphrase to open it. It is kept on this device afterwards.'), h('div', { class: 'f' }, inp)),
+    [{ id: null, label: 'Cancel' }, { id: 'ok', label: 'Unlock', cls: 'primary' }]);
+  if (r !== 'ok' || !inp.value) return false;
+  lsSet('hb_pass', inp.value); return true;
+}
+async function askToken() {
+  const tok = h('input', { type: 'password', placeholder: 'github_pat_...', autocomplete: 'off', 'aria-label': 'GitHub token' });
+  const r = await modal('GitHub token', h('div', {}, h('p', { class: 'msg' }, 'Paste a fine-grained token for ' + ((ghCfg() || {}).repo || 'your repository') + ' with Contents set to Read and write.'), h('div', { class: 'f' }, tok),
+    h('div', { class: 'sub' }, h('a', { href: 'https://github.com/settings/personal-access-tokens/new', target: '_blank', rel: 'noopener' }, 'Create a token on GitHub'))),
+    [{ id: null, label: 'Cancel' }, { id: 'ok', label: 'Save token', cls: 'primary' }]);
+  if (r !== 'ok' || !tok.value.trim()) return false;
+  lsSet('hb_ghtok', tok.value.trim()); return true;
+}
+async function applyEncChange(on, pass) {
+  if (!sync.backend || !sync.ready) { toast('Choose where to save first.'); return false; }
+  const prev = { pass: lsGet('hb_pass'), enc: lsGet('hb_enc'), salt: encS.salt };
+  encBusy = true;
+  try {
+    if (on) { lsSet('hb_pass', pass); lsSet('hb_enc', '1'); encS.salt = b64(crypto.getRandomValues(new Uint8Array(16))); }
+    else lsDel('hb_enc');
+    await save();
+    if (sync.status !== 'saved') throw new Error(sync.lastErr || 'the save did not finish');
+    if (!on) lsDel('hb_pass');
+    return true;
+  } catch (e) {
+    prev.pass ? lsSet('hb_pass', prev.pass) : lsDel('hb_pass'); prev.enc ? lsSet('hb_enc', prev.enc) : lsDel('hb_enc'); encS.salt = prev.salt;
+    toast('Could not change encryption: ' + e.message); return false;
+  } finally { encBusy = false; refreshSettings(); }
+}
+async function enableEnc() {
+  if (!sync.backend || !sync.ready) { toast('Choose where to save first.'); return; }
+  const p = await newPassDlg('Turn on encryption', 'Your habits will be encrypted with this passphrase before they are saved. Your other devices will ask for it once.');
+  if (p && await applyEncChange(true, p)) toast('Encryption is on.');
+}
+async function changePass() {
+  if (!sync.backend || !sync.ready) { toast('Choose where to save first.'); return; }
+  const p = await newPassDlg('Change passphrase', 'Your habits will be saved again with the new passphrase. Your other devices will ask for it the next time they open the data.');
+  if (p && await applyEncChange(true, p)) toast('Passphrase changed.');
+}
+async function disableEnc() {
+  if (!(await confirmDlg('Turn off encryption?', 'Your habits will be saved as readable JSON from now on. Earlier versions in the repository history stay encrypted.', 'Turn off'))) return;
+  if (await applyEncChange(false)) toast('Encryption is off.');
+}
+async function updateToken() {
+  if (!(await askToken())) return;
+  sync.why = null; toast('Token saved.');
+  if (!sync.ready || sync.status === 'reconnect' || sync.status === 'error') { sync.ready = false; openRemote(); } else checkRemote();
+}
+
+/* ---------- icons (inline, so the file stays self-contained) ---------- */
+const IC = {
+  left: '<path d="M15 6l-6 6l6 6"/>', right: '<path d="M9 6l6 6l-6 6"/>',
+  back: '<path d="M5 12h14M5 12l6 6M5 12l6-6"/>', x: '<path d="M18 6L6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  pencil: '<path d="M4 20h4L18.5 9.5a2.828 2.828 0 0 0-4-4L4 16v4M13.5 6.5l4 4"/>',
+  gear: '<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/>',
+  grid: '<rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/>',
+  flame: '<path d="M12 12c2-2.96 0-7-1-8c0 3.038-1.773 4.741-3 6c-1.226 1.26-2 3.24-2 5a6 6 0 1 0 12 0c0-1.532-1.056-3.94-2-5c-1.786 3-2.791 3-4 2z"/>',
+  save: '<path d="M6 4h10l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/><circle cx="12" cy="14" r="2"/><path d="M14 4v4H8V4"/>',
+  grip: '<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g>',
+  archive: '<rect x="3" y="5" width="18" height="4" rx="1"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>'
+};
+function icon(n, sz) {
+  const w = document.createElement('span');
+  w.innerHTML = '<svg class="i" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + (sz || 20) + '" height="' + (sz || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
+  return w.firstChild;
+}
+const hb = (ic, label, fn) => h('button', { class: 'hb', 'aria-label': label, title: label, onclick: fn }, icon(ic, 22));
+
+/* ---------- toast and dialogs ---------- */
+let toastT = 0;
+function toast(msg, actLabel, act) {
+  const t = $('#toast'); if (!t) return;
+  clearTimeout(toastT);
+  t.replaceChildren(h('div', { class: 'tst' }, h('span', {}, msg), actLabel ? h('button', { onclick: () => { t.replaceChildren(); act && act(); } }, actLabel) : null));
+  toastT = setTimeout(() => t.replaceChildren(), actLabel ? 7000 : 4000);
+}
+const modals = [];
+function modal(title, body, actions, opts) {
+  return new Promise(res => {
+    const prev = document.activeElement, ctl = {};
+    const content = typeof body === 'function' ? body(ctl) : body;
+    function close(v) { const i = modals.indexOf(m); if (i < 0) return; modals.splice(i, 1); back.remove(); if (prev && prev.focus && document.contains(prev)) prev.focus(); res(v); }
+    const dlg = h('div', { class: 'dlg', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('h3', {}, title), content,
+      actions && actions.length ? h('div', { class: 'fx' }, actions.map(a => h('button', { class: 'btn ' + (a.cls || ''), onclick: () => { if (a.check && !a.check()) return; close(a.id); } }, a.label))) : null);
+    const back = h('div', { class: 'back', onpointerdown: e => { if (e.target === back && !(opts && opts.sticky)) close(null); } }, dlg);
+    const m = { close }; ctl.close = close; modals.push(m); document.body.append(back);
+    const f = dlg.querySelector('input[type=text],input[type=password],input[type=time],select') || dlg.querySelector('button');
+    if (f && !(opts && opts.nofocus)) f.focus();
+  });
+}
+async function confirmDlg(title, msg, okLabel, danger) {
+  return (await modal(title, h('p', { class: 'msg' }, msg), [{ id: null, label: 'Cancel' }, { id: 'ok', label: okLabel || 'OK', cls: danger ? 'danger' : 'primary' }])) === 'ok';
+}
+
+/* ---------- navigation ---------- */
+let view = { name: 'today' }, viewDate = effToday(), lastToday = viewDate, rows = {}, renderLater = false;
+function go(name, id) { view = { name, id }; history.pushState(view, ''); render(); window.scrollTo(0, 0); }
+const isTyping = () => { const a = document.activeElement; return !!(a && a.tagName === 'INPUT' && a.closest('#app')); };
+function render() {
+  const y = window.scrollY, app = $('#app');
+  hideTip(); rows = {}; app.replaceChildren();
+  ({ today: viewToday, heat: viewHeat, detail: viewDetail, settings: viewSettings }[view.name] || viewToday)(app);
+  paintStatus(); window.scrollTo(0, y);
+}
+function commit() { persist(); scheduleSave(); render(); }
+onChange = () => { persist(); scheduleSave(); refreshRows(); };
+onRemote = () => { if (isTyping()) renderLater = true; else render(); };
+const refreshSettings = () => { if (view.name === 'settings') render(); };
+
+/* ---------- header, save status, banner ---------- */
+function header(o) {
+  const left = o.back
+    ? h('div', { class: 'hl bk' }, hb('back', 'Back', () => history.back()), h('span', { class: 'wm' }, o.title))
+    : h('div', { class: 'hl' }, h('span', { class: 'wm' }, 'habits'), h('span', { class: 'ver' }, VERSION));
+  return h('div', { class: 'hdr' }, left, h('div', { class: 'hr' }, ...(o.right || []), h('button', { class: 'stb', id: 'st', 'aria-haspopup': 'true', onclick: toggleTip }, h('span', { class: 'sd' }, icon('save', 17)))));
+}
+const SC = { g: 'var(--g)', a: 'var(--a)', r: 'var(--r)' };
+let tipPinned = false;
+function paintStatus() {
+  const M = statusInfo(), b = $('#st');
+  if (b) {
+    b.style.setProperty('--sc', SC[M[0]]); b.dataset.c = M[0];
+    b.classList.toggle('busy', sync.status === 'saving' || sync.status === 'connecting');
+    b.setAttribute('aria-label', 'Save status: ' + M[1]);
+  }
+  if (!$('#sttip').hidden) paintTip();
+  paintBar();
+}
+function paintTip() {
+  const M = statusInfo(), t = $('#sttip');
+  t.style.setProperty('--sc', SC[M[0]]);
+  t.replaceChildren(h('div', { class: 'row' }, h('i'), h('span', {}, M[1])), M[2] ? h('button', { class: 'btn sm', style: 'align-self:flex-start', onclick: () => { hideTip(); statusAction(); } }, M[2]) : null);
+  const b = $('#st'); if (!b) return;
+  const r = b.getBoundingClientRect(), w = t.getBoundingClientRect().width;
+  t.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px'; t.style.top = (r.bottom + 6) + 'px';
+}
+function toggleTip() { if (tipPinned) hideTip(); else { tipPinned = true; $('#sttip').hidden = false; $('#st').classList.add('open'); paintTip(); } }
+function hideTip() { tipPinned = false; const t = $('#sttip'); if (t) t.hidden = true; const b = $('#st'); if (b) b.classList.remove('open'); }
+function barInfo() {
+  const s = sync.status;
+  if (s === 'reconnect') { const M = statusInfo(); return { msg: M[1] + ' Your changes are kept on this device until then.', act: M[2], fn: reconnect }; }
+  if (s === 'local' && lsGet('hb_nobar') !== '1') return { msg: 'Your habits are saved on this device only. Choose where to back them up, so you can use them on other devices.', act: 'Set up saving', fn: () => go('settings'), dismiss: true };
+  if (s === 'offline') return { msg: 'Offline. Changes are kept on this device and saved when you are back online.' };
+  return null;
+}
+function bannerEl() { const b = h('div', { id: 'bar' }); fillBar(b); return b; }
+function fillBar(b) {
+  const i = barInfo();
+  if (!i) { b.hidden = true; b.className = ''; b.replaceChildren(); return; }
+  b.hidden = false; b.className = 'bar';
+  b.replaceChildren(h('span', {}, i.msg), h('span', { style: 'display:flex;gap:6px' },
+    i.act ? h('button', { class: 'btn sm primary', onclick: i.fn }, i.act) : null,
+    i.dismiss ? h('button', { class: 'btn sm', onclick: () => { lsSet('hb_nobar', '1'); paintBar(); } }, 'Not now') : null));
+}
+function paintBar() { const b = $('#bar'); if (b) fillBar(b); }
+
+/* ---------- Today ---------- */
+function viewToday(app) {
+  const today = effToday();
+  if (!isDate(viewDate) || dnum(viewDate) > dnum(today)) viewDate = today;
+  app.append(header({ right: [hb('grid', 'Heatmaps', () => go('heat')), hb('gear', 'Settings', () => go('settings'))] }), bannerEl());
+  const isT = viewDate === today, ago = dnum(today) - dnum(viewDate);
+  const withYear = viewDate.slice(0, 4) !== today.slice(0, 4);
+  app.append(h('div', { class: 'nav' },
+    hb('left', 'Previous day', () => { viewDate = dstr(dnum(viewDate) - 1); render(); }),
+    h('label', { class: 'dt' }, fmtDate(viewDate, withYear), h('input', { type: 'date', value: viewDate, max: today, 'aria-label': 'Choose a date', onchange: e => { const v = e.target.value; if (isDate(v) && dnum(v) <= dnum(today)) { viewDate = v; render(); } } })),
+    h('button', { class: 'hb', 'aria-label': 'Next day', title: 'Next day', disabled: isT, style: isT ? 'opacity:.3' : '', onclick: () => { viewDate = dstr(dnum(viewDate) + 1); render(); } }, icon('right', 22))));
+  app.append(h('p', { class: 'sub c', style: 'margin:0 0 2px' }, isT ? 'Today' : ago === 1 ? 'Yesterday' : ago + ' days ago',
+    isT ? null : [' · ', h('a', { href: '#', onclick: e => { e.preventDefault(); viewDate = today; render(); } }, 'back to today')]));
+  const hs = activeHabits();
+  if (hs.length) app.append(h('p', { class: 'sub c summary', id: 'sum' }));
+  if (!hs.length) {
+    app.append(h('div', { class: 'card empty' }, h('p', { style: 'margin:0 0 12px' }, 'No habits yet. Add your first one.'), h('button', { class: 'btn primary', onclick: () => habitForm() }, 'Add habit')));
+  } else {
+    const list = h('div', { class: 'card', id: 'list' }); hs.forEach(x => list.append(buildRow(x))); app.append(list);
+    app.append(h('div', { class: 'ft' }, h('span', {}, 'Drag the grips to reorder'), h('button', { class: 'btn', onclick: () => habitForm() }, icon('plus', 16), 'Add habit')));
+  }
+  refreshRows();
+}
+function buildRow(x) {
+  const r = h('div', { class: 'row', 'data-id': x.id });
+  const grip = h('button', { class: 'grip', 'aria-label': 'Reorder ' + x.name + '. Drag, or use the up and down arrow keys.', title: 'Drag to reorder', onpointerdown: e => dragStart(e, x.id),
+    onkeydown: e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); moveHabit(x.id, e.key === 'ArrowUp' ? -1 : 1); } } }, icon('grip', 18));
+  const sub = h('span', { class: 'sub' });
+  const pill = h('button', { class: 'pill', onclick: () => setEntry(x.id, viewDate, 0) }, 'Log 0');
+  const nm = h('div', { class: 'nm' }, h('button', { class: 'nmb', onclick: () => go('detail', x.id) }, h('b', {}, x.name), sub), pill);
+  const fl = h('span', { class: 'fl' }, icon('flame', 17), h('span', {}));
+  const R = { el: r, x, sub, pill, fl };
+  let ctl;
+  if (x.type === 'bin') ctl = h('button', { class: 'tg', role: 'switch', 'aria-checked': 'false', 'aria-label': x.name, onclick: () => setEntry(x.id, viewDate, getEntry(x.id, viewDate) === 1 ? 0 : 1) });
+  else {
+    R.val = h('button', { class: 'val', 'aria-label': x.name + ' value, tap to type', onclick: () => editVal(x.id) });
+    ctl = h('div', { class: 'st' }, h('button', { class: 'sb', 'aria-label': 'Decrease ' + x.name, onclick: () => bump(x.id, -1) }, '−'), R.val, h('button', { class: 'sb', 'aria-label': 'Increase ' + x.name, onclick: () => bump(x.id, 1) }, '+'));
+  }
+  R.ctl = ctl; r.append(grip, nm, fl, ctl); rows[x.id] = R; return r;
+}
+/* Update the rows in place (no rebuild), so the toggle's spring animation plays. */
+function refreshRows() {
+  if (view.name !== 'today') return;
+  const today = effToday(), dn = dnum(viewDate); let done = 0, total = 0;
+  for (const id in rows) {
+    const R = rows[id], x = R.x, ev = evalHabit(x, today), v = getEntry(id, viewDate), sch = scheduled(x, dn);
+    R.el.classList.toggle('off', !sch);
+    const parts = [];
+    if (!sch) parts.push('Not scheduled');
+    if (x.type === 'num') {
+      if (x.target) parts.push(targetText(x));
+      else { const a = avg7(x, today); parts.push(a != null ? '7-day avg ' + fmtNum(a, x) + (x.unit ? ' ' + x.unit : '') : (x.unit || 'no target')); }
+    }
+    parts.push(streakText(ev, x));
+    R.sub.textContent = parts.join(' · ');
+    R.fl.className = 'fl f' + { green: 'g', amber: 'a', red: 'r', grey: 'x' }[ev.stat];
+    R.fl.lastChild.textContent = ev.stat === 'grey' ? '' : String(ev.streak);
+    if (x.type === 'bin') { const on = v === 1; R.ctl.classList.toggle('on', on); R.ctl.setAttribute('aria-checked', on ? 'true' : 'false'); }
+    else { R.val.textContent = fmtNum(v, x); R.pill.style.display = (x.target && x.target.dir === 'max' && v == null) ? '' : 'none'; }
+    if (x.type === 'bin') R.pill.style.display = 'none';
+    if (sch) { total++; if (isDone(x, v)) done++; }
+  }
+  const s = $('#sum'); if (s) s.textContent = (total ? done + ' of ' + total + ' done' : 'Nothing scheduled') + ' · day starts ' + fmtHM(D.settings.dayStart);
+}
+function bump(id, dir) {
+  const x = habitById(id), cur = getEntry(id, viewDate);
+  if (cur == null) { if (dir < 0) return; setEntry(id, viewDate, roundTo(x.step, x.decimals)); return; }
+  setEntry(id, viewDate, Math.max(0, roundTo(cur + dir * x.step, x.decimals)));
+}
+function editVal(id) {
+  const R = rows[id], x = R.x, cur = getEntry(id, viewDate), old = R.val;
+  const inp = h('input', { class: 'val', type: 'text', inputmode: x.decimals ? 'decimal' : 'numeric', 'aria-label': x.name + ' value', value: cur == null ? '' : String(cur) });
+  old.replaceWith(inp); inp.focus(); inp.select();
+  let fin = false;
+  const finish = ok => {
+    if (fin) return; fin = true;
+    if (ok) {
+      let t = inp.value.trim(); t = /^\d{1,3}(,\d{3})+$/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
+      if (t === '') { if (cur != null) setEntry(id, viewDate, null); }
+      else { const n = parseFloat(t); if (isFinite(n) && n >= 0) setEntry(id, viewDate, roundTo(n, x.decimals)); else toast('Enter a number.'); }
+    }
+    inp.replaceWith(old); refreshRows();
+    if (renderLater) { renderLater = false; render(); }
+  };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); } };
+  inp.onblur = () => finish(true);
+}
+
+/* ---------- reordering (touch and mouse via pointer events; arrow keys on the grip) ---------- */
+let drag = null;
+function clearDrop() { document.querySelectorAll('.dropb,.dropa').forEach(e => e.classList.remove('dropb', 'dropa')); }
+function dragStart(e, id) {
+  if (e.button != null && e.button !== 0) return;
+  e.preventDefault();
+  const g = e.currentTarget, R = rows[id]; drag = { id, target: null, after: false };
+  g.setPointerCapture(e.pointerId); R.el.classList.add('dragging');
+  g.onpointermove = ev => {
+    ev.preventDefault();
+    const row = document.elementsFromPoint(ev.clientX, ev.clientY).map(n => n.closest && n.closest('.row[data-id]')).find(Boolean);
+    clearDrop();
+    if (row && row.dataset.id !== id) { const b = row.getBoundingClientRect(), after = ev.clientY > b.top + b.height / 2; row.classList.add(after ? 'dropa' : 'dropb'); drag.target = row.dataset.id; drag.after = after; }
+    else drag.target = null;
+    if (ev.clientY < 70) window.scrollBy(0, -12); else if (innerHeight - ev.clientY < 70) window.scrollBy(0, 12);
+  };
+  const end = ev => {
+    g.onpointermove = g.onpointerup = g.onpointercancel = null;
+    try { g.releasePointerCapture(e.pointerId); } catch (_) { }
+    const d = drag; drag = null; clearDrop(); R.el.classList.remove('dragging');
+    if (d && ev.type === 'pointerup' && d.target) reorder(d.id, d.target, d.after);
+  };
+  g.onpointerup = end; g.onpointercancel = end;
+}
+function applyOrder(list) {
+  let ch = false;
+  list.forEach((x, i) => { if (x.order !== i) { x.order = i; touchHabit(x); ch = true; } });
+  if (ch) commit(); else render();
+}
+function reorder(id, targetId, after) {
+  const list = activeHabits(), from = list.findIndex(x => x.id === id), m = list.splice(from, 1)[0];
+  let to = list.findIndex(x => x.id === targetId); if (after) to++;
+  list.splice(to, 0, m); applyOrder(list);
+}
+function moveHabit(id, dir) {
+  const list = activeHabits(), i = list.findIndex(x => x.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  const t = list[i]; list[i] = list[j]; list[j] = t; applyOrder(list);
+  const g = $('.row[data-id="' + id + '"] .grip'); if (g) g.focus();
+}
+
+/* ---------- heatmaps ---------- */
+function heatEl(x, days, cell, tap) {
+  const T = dnum(effToday()); let s = T - days + 1; s -= (wday(s) + 6) % 7;   /* start on a Monday */
+  const fd = firstDate(x), hm = h('div', { class: 'hm' + (tap ? ' tap' : ''), style: '--c:' + cell + 'px', role: 'img', 'aria-label': x.name + ' heatmap' });
+  for (let n = s; n <= T; n++) {
+    const v = getEntry(x.id, dstr(n));
+    const c = n < fd ? 'x' : !scheduled(x, n) ? 'n' : (v == null || (x.type === 'bin' && v !== 1)) ? '' : isDone(x, v) ? 'g' : 'a';
+    const i = h('i', { class: c, title: fmtDate(dstr(n), true) + (v != null && !(x.type === 'bin' && v !== 1) ? ' · ' + (x.type === 'bin' ? 'done' : fmtNum(v, x) + (x.unit ? ' ' + x.unit : '')) : '') });
+    if (tap) i.dataset.d = dstr(n);
+    hm.append(i);
+  }
+  const w = h('div', { class: 'hmw' }, hm);
+  requestAnimationFrame(() => { w.scrollLeft = w.scrollWidth; });
+  if (tap) hm.onclick = e => { const d = e.target.dataset && e.target.dataset.d; if (d) { viewDate = d; go('today'); } };
+  return w;
+}
+function viewHeat(app) {
+  const range = +lsGet('hb_range') || 182;
+  app.append(header({ back: true, title: 'Heatmaps' }));
+  app.append(h('div', { class: 'chips', style: 'margin:4px 0 4px' }, [[91, '3M'], [182, '6M'], [365, '1Y']].map(p => h('button', { class: 'chip', 'aria-pressed': String(range === p[0]), onclick: () => { lsSet('hb_range', p[0]); render(); } }, p[1]))));
+  const hs = activeHabits();
+  if (!hs.length) app.append(h('p', { class: 'empty' }, 'No habits yet.'));
+  hs.forEach(x => app.append(h('div', {}, h('div', { class: 'hh' }, h('button', { onclick: () => go('detail', x.id) }, x.name)), heatEl(x, range, 10, false))));
+  app.append(h('p', { class: 'sub legend' }, h('span', {}, h('i', { class: 'g' }), 'target met'), h('span', {}, h('i', { class: 'a' }), 'logged, missed'), h('span', {}, h('i'), 'nothing'), h('span', {}, h('i', { class: 'n' }), 'not scheduled')));
+  app.append(h('p', { class: 'sub', style: 'margin-top:10px' }, 'Tap a habit for its detail.'));
+}
+
+/* ---------- habit detail ---------- */
+function chartEl(x, range) {
+  const T = dnum(effToday()); let S = range ? T - range + 1 : firstDate(x); S = Math.min(S, T);
+  const pts = []; for (let n = S; n <= T; n++) { const v = getEntry(x.id, dstr(n)); if (v != null) pts.push([n, v]); }
+  if (!pts.length) return h('p', { class: 'sub' }, 'No entries in this period yet.');
+  const avgs = pts.map(p => { let s = 0, c = 0; for (let n = p[0] - 6; n <= p[0]; n++) { const v = getEntry(x.id, dstr(n)); if (v != null) { s += v; c++; } } return [p[0], s / c]; });
+  const tv = x.target ? x.target.value : null, all = pts.map(p => p[1]).concat(avgs.map(p => p[1]), tv != null ? [tv] : []);
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.15 || Math.max(1, Math.abs(hi) * 0.1);
+  lo = Math.min(lo, 0) === 0 && lo - pad < 0 ? 0 : lo - pad; hi += pad;
+  const W = 320, H = 150, pl = 36, pr = 8, pt = 10, pb = 22, span = Math.max(1, T - S);
+  const X = n => (pl + (n - S) / span * (W - pl - pr)).toFixed(1), Y = v => (pt + (1 - (v - lo) / (hi - lo)) * (H - pt - pb)).toFixed(1);
+  const line = (a, st, wd) => '<polyline fill="none" points="' + a.map(p => X(p[0]) + ',' + Y(p[1])).join(' ') + '" style="stroke:' + st + '" stroke-width="' + wd + '" stroke-linejoin="round" stroke-linecap="round"/>';
+  const d2 = n => fmtDate(dstr(n)).replace(/^\w+ /, ''), fy = v => fmtNum(v, { decimals: x.decimals });
+  const tick = v => '<text x="' + (pl - 4) + '" y="' + (+Y(v) + 3) + '" text-anchor="end">' + fy(v) + '</text>';
+  const svg = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + x.name.replace(/[<>&"]/g, '') + ' trend: daily value and 7-day average' + (tv != null ? ', target ' + tv : '') + '">' +
+    '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(lo) + '" y2="' + Y(lo) + '" style="stroke:var(--bd2)" stroke-width="1"/>' + tick(lo) + tick(hi) +
+    (tv != null ? '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + Y(tv) + '" y2="' + Y(tv) + '" style="stroke:var(--g)" stroke-dasharray="4 4" stroke-width="1"/><text x="' + (W - pr) + '" y="' + (+Y(tv) - 4) + '" text-anchor="end">target ' + fy(tv) + '</text>' : '') +
+    (pts.length > 1 ? line(pts, 'var(--mu)', 1.2) : '') +
+    (pts.length <= 120 ? pts.map(p => '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="2" style="fill:var(--mu)"/>').join('') : '') +
+    (avgs.length > 1 ? line(avgs, 'var(--ln)', 2) : '') +
+    '<text x="' + pl + '" y="' + (H - 6) + '">' + d2(S) + '</text><text x="' + (W - pr) + '" y="' + (H - 6) + '" text-anchor="end">' + d2(T) + '</text></svg>';
+  const w = document.createElement('div'); w.innerHTML = svg; return w.firstChild;
+}
+function viewDetail(app) {
+  const x = habitById(view.id);
+  if (!x) { app.append(header({ back: true, title: 'Habit' }), h('p', { class: 'empty' }, 'This habit no longer exists.')); return; }
+  const ev = evalHabit(x, effToday());
+  app.append(header({ back: true, title: x.name, right: [hb('pencil', 'Edit habit', () => habitForm(x.id))] }));
+  if (x.archived) app.append(h('p', { class: 'sub' }, 'Archived. Restore it in Settings to see it on the Today screen again.'));
+  const col = { green: 'var(--gt)', amber: 'var(--at)', red: 'var(--rt)', grey: 'var(--fg)' }[ev.stat];
+  app.append(h('div', { class: 'stats' },
+    h('div', {}, h('span', { class: 'sub' }, 'Streak'), h('b', { style: 'color:' + col }, String(ev.streak))),
+    h('div', {}, h('span', { class: 'sub' }, 'Best'), h('b', {}, String(ev.best))),
+    h('div', {}, h('span', { class: 'sub' }, '30 days met'), h('b', {}, ev.pct30 == null ? '–' : ev.pct30 + '%'))));
+  app.append(h('span', { class: 'sub' }, 'Heatmap · last 6 months (tap a day to edit it)'), heatEl(x, 182, 10, true));
+  if (x.type === 'num') {
+    const range = lsGet('hb_trend') == null ? 30 : +lsGet('hb_trend');
+    app.append(h('p', { class: 'sub', style: 'margin:16px 0 0' }, 'Trend' + (x.unit ? ' · ' + x.unit + ' per day' : '')),
+      h('div', { class: 'chips', style: 'margin:6px 0' }, [[30, '30D'], [90, '90D'], [365, '1Y'], [0, 'All']].map(p => h('button', { class: 'chip', 'aria-pressed': String(range === p[0]), onclick: () => { lsSet('hb_trend', p[0]); render(); } }, p[1]))),
+      chartEl(x, range),
+      h('p', { class: 'sub' }, h('span', { style: 'color:var(--ln)' }, '━'), ' 7-day average · ', h('span', {}, '━'), ' daily value' + (x.target ? ' · dashed line is the target' : '')));
+  } else app.append(h('p', { class: 'sub', style: 'margin-top:12px' }, 'Yes/no habits show the heatmap and stats only.'));
+}
+
+/* ---------- add / edit habit ---------- */
+const decs = n => (String(+n).split('.')[1] || '').length;
+async function habitForm(id) {
+  const x = id ? habitById(id) : null, hasLog = !!(x && D.log[x.id] && Object.values(D.log[x.id]).some(e => e[0] != null));
+  const f = { name: x ? x.name : '', type: x ? x.type : 'bin', unit: x ? x.unit : '', decimals: x ? x.decimals : 0, step: x ? String(x.step) : '1', stepSet: !!x,
+    dir: x && x.target ? x.target.dir : 'none', tval: x && x.target ? String(x.target.value) : '', days: x ? x.days.slice() : [0, 1, 2, 3, 4, 5, 6] };
+  const err = h('div', { class: 'err', role: 'alert' });
+  const res = await modal(x ? 'Edit habit' : 'New habit', ctl => {
+    const name = h('input', { type: 'text', value: f.name, maxlength: 80, autocomplete: 'off', 'aria-label': 'Name', oninput: e => { f.name = e.target.value; } });
+    const typeChips = h('div', { class: 'chips' });
+    const numBox = h('div', {}), dayBox = h('div', { style: 'margin-top:8px' });
+    const unit = h('input', { type: 'text', value: f.unit, maxlength: 20, placeholder: 'glasses, kg, kcal...', autocomplete: 'off', 'aria-label': 'Unit', oninput: e => { f.unit = e.target.value; } });
+    const step = h('input', { type: 'text', value: f.step, inputmode: 'decimal', style: 'width:100px', 'aria-label': 'Step', oninput: e => { f.step = e.target.value; f.stepSet = true; } });
+    const tval = h('input', { type: 'text', value: f.tval, inputmode: 'decimal', style: 'width:100px', 'aria-label': 'Target value', oninput: e => { f.tval = e.target.value; } });
+    const sel = h('select', { 'aria-label': 'Target', onchange: e => { f.dir = e.target.value; paint(); } },
+      h('option', { value: 'min', selected: f.dir === 'min' }, 'At least'), h('option', { value: 'max', selected: f.dir === 'max' }, 'At most'), h('option', { value: 'none', selected: f.dir === 'none' }, 'No target'));
+    const chip = (label, on, fn, extra) => h('button', Object.assign({ type: 'button', class: 'chip', 'aria-pressed': String(!!on), onclick: fn }, extra || {}), label);
+    const precBox = h('div', { class: 'chips' }), schedBox = h('div', { class: 'chips' });
+    function paint() {
+      typeChips.replaceChildren(chip('Yes / no', f.type === 'bin', () => { f.type = 'bin'; paint(); }, { disabled: hasLog && f.type !== 'bin' }), chip('Number', f.type === 'num', () => { f.type = 'num'; paint(); }, { disabled: hasLog && f.type !== 'num' }));
+      numBox.style.display = f.type === 'num' ? '' : 'none';
+      precBox.replaceChildren(...[[0, 'Whole number'], [1, '1 decimal'], [2, '2 decimals']].map(p => chip(p[1], f.decimals === p[0], () => { f.decimals = p[0]; if (!f.stepSet) step.value = f.step = String(Math.pow(10, -p[0])); paint(); })));
+      tval.style.display = f.dir === 'none' ? 'none' : '';
+      const every = f.days.length === 7;
+      schedBox.replaceChildren(chip('Every day', every, () => { f.days = [0, 1, 2, 3, 4, 5, 6]; paint(); }), chip('Chosen days', !every, () => { if (every) f.days = [1, 2, 3, 4, 5]; paint(); }));
+      dayBox.style.display = every ? 'none' : '';
+      dayBox.replaceChildren(h('div', { class: 'chips' }, DOW_ORDER.map(d => chip(DOW[d], f.days.includes(d), () => { f.days = f.days.includes(d) ? f.days.filter(z => z !== d) : f.days.concat(d); paint(); }, { class: 'chip wd', 'aria-label': DOW_NAME[d] }))));
+    }
+    numBox.append(
+      h('div', { class: 'f' }, h('label', {}, 'Unit'), unit),
+      h('div', { class: 'f' }, h('span', { class: 'lb' }, 'Precision'), precBox),
+      h('div', { class: 'f' }, h('label', {}, 'Step on + and − (set from the precision, you can change it)'), step),
+      h('div', { class: 'f' }, h('label', {}, 'Target (optional)'), h('div', { class: 'two' }, sel, tval)));
+    paint();
+    return h('div', {},
+      h('div', { class: 'f' }, h('label', {}, 'Name'), name),
+      h('div', { class: 'f' }, h('span', { class: 'lb' }, 'Type'), typeChips, hasLog ? h('div', { class: 'hint' }, 'The type cannot change once the habit has entries.') : null),
+      numBox,
+      h('div', { class: 'f' }, h('span', { class: 'lb' }, 'Schedule'), schedBox, dayBox),
+      err,
+      x ? h('button', { class: 'btn sm', style: 'margin-top:8px;display:inline-flex;align-items:center;gap:6px', onclick: () => ctl.close('archive') }, icon('archive', 15), 'Archive habit') : null);
+  }, [{ id: null, label: 'Cancel' }, { id: 'save', label: 'Save', cls: 'primary', check: () => {
+    const nm = f.name.trim(); err.textContent = '';
+    if (!nm) { err.textContent = 'Give the habit a name.'; return false; }
+    if (f.type === 'num') {
+      const st = parseFloat(String(f.step).replace(',', '.'));
+      if (!(st > 0) || !isFinite(st)) { err.textContent = 'The step must be a number above 0.'; return false; }
+      if (decs(st) > f.decimals) { err.textContent = 'The step has more decimals than the precision allows. Choose a finer precision.'; return false; }
+      if (f.dir !== 'none') { const t = parseFloat(String(f.tval).replace(',', '.')); if (!(t >= 0) || !isFinite(t)) { err.textContent = 'Enter the target as a number.'; return false; } }
+    }
+    if (!f.days.length) { err.textContent = 'Choose at least one day.'; return false; }
+    return true;
+  } }]);
+  if (res === 'archive') {
+    if (!(await confirmDlg('Archive ' + x.name + '?', 'It disappears from the Today screen. Its history and heatmap are kept, and you can restore it in Settings.', 'Archive'))) return;
+    x.archived = true; touchHabit(x); commit(); if (view.name === 'detail') history.back();
+    toast('Archived ' + x.name, 'Undo', () => { x.archived = false; touchHabit(x); commit(); });
+    return;
+  }
+  if (res !== 'save') return;
+  const num = f.type === 'num', tv = parseFloat(String(f.tval).replace(',', '.'));
+  const fields = { name: f.name.trim(), type: f.type, unit: num ? f.unit.trim() : '', step: num ? parseFloat(String(f.step).replace(',', '.')) : 1, decimals: num ? f.decimals : 0,
+    target: num && f.dir !== 'none' ? { dir: f.dir, value: tv } : null, days: f.days.slice().sort() };
+  if (x) { Object.assign(x, fields); touchHabit(x); }
+  else D.habits.push(Object.assign({ id: newId(), order: activeHabits().reduce((m, z) => Math.max(m, z.order + 1), 0), archived: false, created: effToday(), upd: Date.now() }, fields));
+  commit();
+}
+
+/* ---------- settings ---------- */
+function setTheme(v) { lsSet('hb_theme', v); applyTheme(); render(); }
+function applyTheme() {
+  const t = lsGet('hb_theme') || 'auto', dark = t === 'dark' || (t === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#161615' : '#faf9f6';
+}
+function viewSettings(app) {
+  app.append(header({ back: true, title: 'Settings' }));
+  const sec = t => h('div', { class: 'sec' }, t);
+  const theme = lsGet('hb_theme') || 'auto';
+  app.append(sec('Day'),
+    h('div', { class: 'f' }, h('label', { for: 'dsi' }, 'Day starts at'),
+      h('input', { type: 'time', id: 'dsi', value: D.settings.dayStart, style: 'width:140px', onchange: e => {
+        const v = e.target.value; if (!/^\d{1,2}:\d{2}$/.test(v) || v === D.settings.dayStart) return;
+        D.settings.dayStart = v; D.settings.upd = Math.max(Date.now(), D.settings.upd + 1); viewDate = effToday(); lastToday = viewDate; commit();
+      } }),
+      h('div', { class: 'hint' }, 'A tick made before this time counts for the previous day. Changing it never moves existing entries. Now: day starts at ' + fmtHM(D.settings.dayStart) + '.')));
+  app.append(sec('Theme'), h('div', { class: 'chips f' }, [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(p => h('button', { class: 'chip', 'aria-pressed': String(theme === p[0]), onclick: () => setTheme(p[0]) }, p[1]))));
+  const cfg = ghCfg(), where = sync.backend === 'github' ? 'GitHub · ' + (cfg ? cfg.repo : '') + ' · ' + GH_FILE : sync.backend === 'file' ? 'Local file · ' + (fileH && fileH.name || 'habits-data.json') : 'This device only';
+  app.append(sec('Storage'), h('p', { style: 'margin:0 0 8px' }, where),
+    h('div', { class: 'chips f' },
+      h('button', { class: 'btn sm', onclick: connectGithub }, sync.backend === 'github' ? 'Change repository' : 'Use GitHub'),
+      window.showSaveFilePicker ? h('button', { class: 'btn sm', onclick: connectFile }, sync.backend === 'file' ? 'Choose another file' : 'Use a local file') : null,
+      sync.backend === 'github' ? h('button', { class: 'btn sm', onclick: updateToken }, 'Update token') : null,
+      sync.backend ? h('button', { class: 'btn sm', onclick: disconnectStorage }, 'Stop saving elsewhere') : null),
+    h('p', { class: 'sub' }, 'Your habits are always saved on this device as well. The token is kept only on this device and is never shown.'));
+  app.append(sec('Passphrase and encryption'));
+  if (!sync.backend) app.append(h('p', { class: 'sub' }, 'Choose where to save first. Encryption protects the saved copy.'));
+  else app.append(h('p', { style: 'margin:0 0 8px' }, encOn() ? 'Encryption is on.' : 'Encryption is off.'),
+    h('div', { class: 'chips f' }, encOn()
+      ? [h('button', { class: 'btn sm', onclick: changePass }, 'Change passphrase'), h('button', { class: 'btn sm', onclick: disableEnc }, 'Turn off')]
+      : [h('button', { class: 'btn sm', onclick: enableEnc }, 'Turn on encryption')]));
+  const ar = archivedHabits();
+  app.append(sec('Archived habits'));
+  if (!ar.length) app.append(h('p', { class: 'sub' }, 'None. Archiving a habit keeps its history and heatmap.'));
+  else app.append(h('div', { class: 'list2' }, ar.map(x => h('div', {}, h('button', { class: 'nmb', style: 'width:auto', onclick: () => go('detail', x.id) }, x.name),
+    h('button', { class: 'btn sm', onclick: () => { x.archived = false; touchHabit(x); commit(); toast('Restored ' + x.name); } }, 'Restore')))));
+  app.append(sec('About'), h('p', { class: 'sub', style: 'margin:0' }, 'habits ' + VERSION + ' · your habits are one file, ' + GH_FILE + ', in your own repository.'));
+}
+
+/* ---------- start ---------- */
+function rollover() {
+  const t = effToday(); if (t === lastToday) return;
+  if (viewDate === lastToday) viewDate = t;
+  lastToday = t; if (!modals.length && !isTyping()) render();
+}
+function init() {
+  applyTheme();
+  const mq = window.matchMedia && matchMedia('(prefers-color-scheme: dark)'); if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+  history.replaceState(view, '');
+  window.addEventListener('popstate', e => {
+    if (modals.length) { modals[modals.length - 1].close(null); history.pushState(view, ''); return; }
+    view = e.state && e.state.name ? e.state : { name: 'today' }; render();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (modals.length) modals[modals.length - 1].close(null); else hideTip(); } });
+  document.addEventListener('pointerdown', e => { if (tipPinned && !e.target.closest('#st,#sttip')) hideTip(); }, true);
+  window.addEventListener('resize', () => { if (!$('#sttip').hidden) paintTip(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushNow(); else { rollover(); checkRemote(); } });
+  window.addEventListener('pagehide', flushNow);
+  window.addEventListener('online', () => { if (!sync.backend) return; if (sync.status === 'offline' || sync.status === 'error') retryNow(); else checkRemote(); });
+  window.addEventListener('offline', () => { if (sync.backend && sync.ready && sync.status === 'saved') setStatus('offline'); });
+  setInterval(() => { rollover(); if (sync.backend && sync.status === 'offline' && navigator.onLine) retryNow(); checkRemote(); }, 20000);
+  if (sync.backend) sync.status = 'connecting';
+  render();
+  if (sync.backend) openRemote(); else setStatus('local');
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
+
+init();
+</script>
+</body>
+</html>
