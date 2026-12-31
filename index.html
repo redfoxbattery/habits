@@ -211,7 +211,7 @@ svg.i{display:block;flex:none}
 /* habits: daily habit tracker. One self-contained file, no build step.
    Data model: habits (name, type, target, schedule...) and a log of entries per habit per date: log[habitId]['YYYY-MM-DD'] = [value, timestamp].
    Weekday numbers follow JavaScript: 0 = Sunday ... 6 = Saturday. */
-const VERSION = 'v1.09';
+const VERSION = 'v1.10';
 const $ = (s, r) => (r || document).querySelector(s);
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -360,8 +360,8 @@ function currentMessage() {
   if (D.settings.msgMode !== 'open') { i = 0; const t = effToday(); for (let k = 0; k < t.length; k++) i = (i * 31 + t.charCodeAt(k)) >>> 0; }
   return on[i % on.length];
 }
-/* Banner colour: bright background with dark text (all pass 7:1 contrast). It follows the same pick as the message: daily mode keeps one colour all day, open mode picks again each time the app is opened. */
-const MSG_COLOURS = ['#FF7F7F', '#FFA94D', '#FFD93D', '#B5E655', '#4ADE80', '#2DD4BF', '#38BDF8', '#7FA6FF', '#B79CFF', '#F78BC4'];
+/* Banner colour: bright background with dark text (all pass 5:1 contrast). It follows the same pick as the message: daily mode keeps one colour all day, open mode picks again each time the app is opened. */
+const MSG_COLOURS = ['#D66B6B', '#D68E41', '#D6B633', '#98C147', '#3EBA6C', '#26B2A0', '#2F9FD0', '#6B8BD6', '#9A83D6', '#CF75A5'];
 function msgColour() {
   let i = msgOpenSeed;
   if (D.settings.msgMode !== 'open') { i = 7; const t = effToday(); for (let k = 0; k < t.length; k++) i = (i * 37 + t.charCodeAt(k)) >>> 0; }
