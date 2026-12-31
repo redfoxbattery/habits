@@ -147,7 +147,7 @@ svg.i{display:block;flex:none}
 /* v1.03: edit mode, banner, eye, dividers, messages */
 .eb{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;margin-right:4px;border:.5px solid var(--bd3);border-radius:16px;background:transparent;font-size:13.5px}
 .eb.on{background:var(--btn);color:var(--onbtn);border-color:var(--btn)}
-.msgb{display:block;width:100%;text-align:left;background:var(--neutral);border:0;border-radius:12px;padding:12px 14px;margin:2px 0 12px;font-size:16.5px;line-height:1.4;color:var(--fg)}
+.msgb{display:block;width:100%;text-align:left;background:var(--neutral);border:0;border-radius:12px;padding:12px 14px;margin:2px 0 12px;font-size:18px;line-height:1.4;color:var(--fg)}
 .msgb[hidden]{display:none}
 .msgb.empty{font-size:14px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:6px;background:transparent;border:.5px dashed var(--bd3);color:var(--mu)}
 .msgb .chip{font-size:12px;min-height:28px;padding:3px 10px;gap:4px}
@@ -189,6 +189,16 @@ svg.i{display:block;flex:none}
 .st input.val{width:auto;min-width:0}
 .row>.tg{margin-left:75px}
 .ver[hidden]{display:none}
+
+/* v1.07: bright, randomly coloured banner (colour is set inline from MSG_COLOURS; text stays dark for contrast) */
+.msgb.col{color:#161616;font-weight:600;transition:background .3s}
+.msgb.col .chip{background:rgba(255,255,255,.55);border-color:rgba(0,0,0,.25);color:#161616}
+@media (prefers-reduced-motion:reduce){.msgb.col{transition:none}}
+
+/* v1.09: in Edit mode the banner's edit button is a round pencil, level with the first line of the message */
+.msgb.ed{display:flex;align-items:flex-start;gap:10px}
+.msgb.ed #msgt{flex:1;min-width:0}
+.msgb.col .chip.mpen{flex:none;width:34px;height:34px;min-height:34px;padding:0;margin:-3px 0 0;justify-content:center;border-radius:50%}
 </style>
 </head>
 <body>
@@ -201,7 +211,7 @@ svg.i{display:block;flex:none}
 /* habits: daily habit tracker. One self-contained file, no build step.
    Data model: habits (name, type, target, schedule...) and a log of entries per habit per date: log[habitId]['YYYY-MM-DD'] = [value, timestamp].
    Weekday numbers follow JavaScript: 0 = Sunday ... 6 = Saturday. */
-const VERSION = 'v1.06';
+const VERSION = 'v1.09';
 const $ = (s, r) => (r || document).querySelector(s);
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
@@ -349,6 +359,14 @@ function currentMessage() {
   let i = msgOpenSeed;
   if (D.settings.msgMode !== 'open') { i = 0; const t = effToday(); for (let k = 0; k < t.length; k++) i = (i * 31 + t.charCodeAt(k)) >>> 0; }
   return on[i % on.length];
+}
+/* Banner colour: bright background with dark text (all pass 7:1 contrast). It follows the same pick as the message: daily mode keeps one colour all day, open mode picks again each time the app is opened. */
+const MSG_COLOURS = ['#FF7F7F', '#FFA94D', '#FFD93D', '#B5E655', '#4ADE80', '#2DD4BF', '#38BDF8', '#7FA6FF', '#B79CFF', '#F78BC4'];
+function msgColour() {
+  let i = msgOpenSeed;
+  if (D.settings.msgMode !== 'open') { i = 7; const t = effToday(); for (let k = 0; k < t.length; k++) i = (i * 37 + t.charCodeAt(k)) >>> 0; }
+  i = Math.imul(i ^ (i >>> 15), 2246822519) >>> 0; i = (i ^ (i >>> 13)) >>> 0;   /* mix, so colour and message don't move in lockstep */
+  return MSG_COLOURS[i % MSG_COLOURS.length];
 }
 function getEntry(id, date) { const L = D.log[id], e = L && L[date]; return e && e[0] != null ? e[0] : null; }
 function setEntry(id, date, val) {
@@ -927,11 +945,11 @@ const habitSummary = x => (x.type === 'bin' ? 'Yes / no' : 'Number' + (x.target 
 function msgEl() {
   const m = currentMessage();
   if (editMode) return m
-    ? h('div', { class: 'msgb', id: 'msgb' }, h('div', { id: 'msgt' }, m.text), h('button', { class: 'chip', style: 'margin-top:6px', onclick: () => go('msgs') }, icon('pencil', 13), ' Edit messages'))
+    ? h('div', { class: 'msgb col ed', id: 'msgb', style: 'background:' + msgColour() }, h('div', { id: 'msgt' }, m.text), h('button', { class: 'chip mpen', 'aria-label': 'Edit messages', title: 'Edit messages', onclick: () => go('msgs') }, icon('pencil', 15)))
     : h('button', { class: 'msgb empty', id: 'msgb', onclick: () => go('msgs') }, icon('plus', 15), 'Add messages');
-  return m ? h('div', { class: 'msgb', id: 'msgb' }, h('div', { id: 'msgt' }, m.text)) : h('div', { id: 'msgb', hidden: true });
+  return m ? h('div', { class: 'msgb col', id: 'msgb', style: 'background:' + msgColour() }, h('div', { id: 'msgt' }, m.text)) : h('div', { id: 'msgb', hidden: true });
 }
-function paintMessage() { const t = $('#msgt'), m = currentMessage(); if (t && m) t.textContent = m.text; }
+function paintMessage() { const t = $('#msgt'), b = $('#msgb'), m = currentMessage(); if (t && m) t.textContent = m.text; if (b && m && b.classList.contains('col')) b.style.background = msgColour(); }
 function viewToday(app) {
   const today = effToday();
   if (!isDate(viewDate) || dnum(viewDate) > dnum(today)) viewDate = today;
